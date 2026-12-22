@@ -1086,7 +1086,7 @@ with page_slot.container():
         st.markdown(
             """
             <div class="credit-text">
-                Concept and Design - Arya Kanikdale
+                Concept and Design by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
@@ -1172,7 +1172,7 @@ with page_slot.container():
         st.markdown(
             """
             <div class="app-footer">
-                Designed and conceived by Arya Kanikdale
+                Concept and Design by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
