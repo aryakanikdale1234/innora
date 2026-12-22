@@ -78,9 +78,19 @@ def set_background(image_file):
             .credit-text {
                 margin-top: 40px;
                 text-align: left;
-                font-size: 26px;
+                font-size: 24px;
                 font-weight: 900;
                 color: #333;
+                font-style: italic;
+            }
+            .app-footer {
+                margin-top: 32px;
+                padding-top: 12px;
+                border-top: 1.5px dashed #ff9933;
+                text-align: center;
+                font-size: 16px;
+                font-weight: 800;
+                color: #444;
                 font-style: italic;
             }
             .level-title {
@@ -330,7 +340,11 @@ def set_background(image_file):
                 }
                 .credit-text {
                     margin-top: 20px !important;
-                    font-size: 18px !important;
+                    font-size: 16px !important;
+                }
+                .app-footer {
+                    margin-top: 20px !important;
+                    font-size: 13px !important;
                 }
                 .level-title {
                     font-size: 22px !important;
@@ -616,7 +630,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY WINS 🌟</div>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY PROUD WINS 🌟</div>",
         unsafe_allow_html=True,
     )
 
@@ -1072,7 +1086,7 @@ with page_slot.container():
         st.markdown(
             """
             <div class="credit-text">
-                Brought to you by Arya
+                Designed and conceived by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
@@ -1153,3 +1167,13 @@ with page_slot.container():
         st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
         st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
         render_quiz("Torna")
+
+    if st.session_state.current_page != "Introduction":
+        st.markdown(
+            """
+            <div class="app-footer">
+                Designed and conceived by Arya Kanikdale
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
