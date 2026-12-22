@@ -4,10 +4,12 @@ code = r'''import streamlit as st
 import base64
 import html
 import os
+import re
+from datetime import datetime
 import time
 
 # Configure the page
-st.set_page_config(page_title="Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide")
+st.set_page_config(page_title="Swarajya Quest — Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -42,15 +44,672 @@ def get_asset_base64(filename):
     return None
 
 
+def normalize_text(text):
+    """Lowercase, strip punctuation, and collapse whitespace for forgiving answer matching."""
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", text.strip().lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def matches_any_answer(user_text, accepted_list):
+    norm_user = normalize_text(user_text)
+    if not norm_user:
+        return False
+    accepted_norms = {normalize_text(ans) for ans in accepted_list}
+    return norm_user in accepted_norms
+
+
+# --- QUESTION BANK WITH HINTS & HISTORICAL LORE ---
+questions = {
+    "Weapons": [
+        {
+            "id": "wagh_nakh",
+            "image_path": "wagh_nakh.png",
+            "answers": ["wagh nakh", "wagh-nakh", "tiger claws", "waghnakh"],
+            "label": "Can you identify this iconic weapon used for close-quarters combat?",
+            "hint": "Its Marathi name literally means 'Tiger Claws' — concealed over the knuckles.",
+            "fact": "Wagh Nakh ('Tiger Claws') consists of four or five curved steel claws mounted on a crossbar with finger rings, famously used by Shivaji Maharaj in his historic 1659 encounter with Afzal Khan at Pratapgad.",
+        },
+        {
+            "id": "khanjir",
+            "image_path": "khanjir.png",
+            "answers": ["khanjir", "khanjar", "dagger", "curved dagger"],
+            "label": "What kind of sharp, curved weapon is this?",
+            "hint": "A short, curved double-edged dagger worn at the waist; starts with 'K'.",
+            "fact": "The Khanjir (or Khanjar) was a curved, double-edged dagger favored for swift close-range defense and often crafted with ornate hilts for royal Maratha commanders.",
+        },
+        {
+            "id": "dandpatta",
+            "image_path": "dandpatta.png",
+            "answers": ["dandpatta", "danda patta", "patta", "gauntlet sword", "sword", "gauntlet", "guantlet"],
+            "label": "Identify this unique long-bladed weapon featuring a gauntlet handle.",
+            "hint": "Known in English as a 'Gauntlet Sword'; in Marathi it is called 'Dand...'",
+            "fact": "The Dandpatta (Gauntlet Sword) protected the warrior's forearm while extending reach on horseback. Baji Prabhu Deshpande famously wielded two Dandpattas at the Battle of Pavan Khind.",
+        },
+        {
+            "id": "bichwa",
+            "image_path": "bichwa.png",
+            "answers": ["bichwa", "bichhwa", "scorpion's sting", "scorpion sting", "bichua", "dagger"],
+            "label": "This dagger is designed to mimic a certain venomous creature. What is it called?",
+            "hint": "Named after the Marathi/Hindi word for a scorpion ('Bichhu')!",
+            "fact": "The Bichwa ('Scorpion's Sting') had a looped hilt and a double-curved blade that could be easily hidden inside a sleeve, making it a trusted backup weapon for Maratha scouts.",
+        },
+        {
+            "id": "firangi",
+            "image_path": "firangi.png",
+            "answers": ["firangi", "phirangi", "straight sword", "sword"],
+            "label": "This is a straight, often imported-blade sword. Name it.",
+            "hint": "Its name came from the word used for European traders who brought straight steel blades; starts with 'F' or 'Ph'.",
+            "fact": "The Firangi combined long, flexible European steel blades with traditional Indian basket hilts, giving Maratha cavalrymen both slicing power and strong thrusting reach.",
+        },
+        {
+            "id": "katara",
+            "image_path": "katara.png",
+            "answers": ["katara", "katar", "punch dagger", "kattari", "dagger"],
+            "label": "Identify this distinct type of push dagger, known for its H-shaped handle.",
+            "hint": "A punch dagger held like a fist — starts with 'Kat...'.",
+            "fact": "The Katara (Katar) transfers the full force of a punch straight through its H-shaped grip into a thick armor-piercing triangular blade.",
+        },
+    ],
+    "Lineage": [
+        {
+            "q": "Analyze the royal family tree shown below. Identify the missing members and fill in their correct names in the corresponding fields (press Enter after each name).",
+            "type": "fill_in_the_blanks",
+            "blanks": [
+                {
+                    "id": "mother",
+                    "label": "1. Labeled 'MOTHER'",
+                    "ans": ["jijabai", "jijau", "jijamata", "jija bai", "rajmata jijabai"],
+                    "hint": "Revered as Rajmata — the visionary mother who inspired the dream of Swarajya.",
+                    "fact": "Rajmata Jijabai (1598–1674) shaped Shivaji Maharaj's character with stories from the Ramayana and Mahabharata and guided Swarajya's administration from Pune.",
+                },
+                {
+                    "id": "brother",
+                    "label": "2. Labeled 'BROTHER'",
+                    "ans": ["sambhaji bhosale", "sambhaji", "sambhaji shahaji", "sambhajiraje", "sambhaji raje"],
+                    "hint": "Shivaji Maharaj's elder brother — shares his name with Shivaji Maharaj's own eldest son!",
+                    "fact": "Sambhaji Bhosale (elder brother of Shivaji Maharaj) lived with Shahaji Raje in Bangalore and was martyred bravely during the siege of Kanakagiri in 1654.",
+                },
+                {
+                    "id": "wife3",
+                    "label": "3. Labeled 'ANOTHER WIFE'",
+                    "ans": [
+                        "putalabai", "putala bai", "putalaraje", "kashibai",
+                        "saguna bai", "sagunabai", "gunavanta bai", "gunavantabai",
+                        "sakvar bai", "sakvarbai",
+                    ],
+                    "hint": "One of Shivaji Maharaj's queens, such as Maharani Putalabai or Maharani Sakvarbai.",
+                    "fact": "Alongside Maharani Saibai and Maharani Soyarabai, queens such as Maharani Putalabai, Maharani Sakvarbai, and Maharani Kashibai were part of the royal Bhosale household.",
+                },
+                {
+                    "id": "elder_son",
+                    "label": "4. Labeled 'ELDER SON'",
+                    "ans": ["sambhaji maharaj", "sambhaji", "chhatrapati sambhaji", "sambhajiraje", "sambhaji raje"],
+                    "hint": "The second Chhatrapati of the Maratha Empire, renowned as a fearless warrior and Sanskrit scholar.",
+                    "fact": "Chhatrapati Sambhaji Maharaj (1657–1689) was a brilliant scholar who authored 'Budhabhushanam' and fiercely defended Swarajya against the Mughal Empire.",
+                },
+                {
+                    "id": "grandson",
+                    "label": "5. Labeled 'SON OF ELDER SON'",
+                    "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "shahuraje", "shahu raje"],
+                    "hint": "The grandson of Shivaji Maharaj who later expanded the Maratha Empire across India; starts with 'Sh...'.",
+                    "fact": "Chhatrapati Shahu Maharaj (1682–1749) led the Maratha confederacy from Satara during a period of remarkable expansion across the Indian subcontinent.",
+                },
+            ],
+        }
+    ],
+    "Early_Years": [
+        {
+            "q": "1. Where was Shivaji Maharaj born?",
+            "options": ["Raigad Fort", "Shivneri Fort", "Pratapgad Fort", "Purandar Fort"],
+            "ans": "Shivneri Fort",
+            "fact": "Shivneri Fort, located near Junnar in Pune district, was a natural hill fortress where Rajmata Jijabai stayed for safety before Shivaji's birth.",
+        },
+        {
+            "q": "2. Which local deity was young Shivaji named after?",
+            "options": ["Goddess Tulja Bhavani", "Goddess Mahalakshmi", "Goddess Shivai", "Goddess Ambabai"],
+            "ans": "Goddess Shivai",
+            "fact": "Rajmata Jijabai prayed at the temple of Goddess Shivai atop Shivneri Fort and lovingly named her newborn son 'Shivaji' after the deity.",
+        },
+        {
+            "q": "3. In which year was Shivaji Maharaj born?",
+            "options": ["1630", "1627", "1674", "1680"],
+            "ans": "1630",
+            "fact": "Chhatrapati Shivaji Maharaj was born on February 19, 1630 (Phalguna Vadya Tritiya, Shaka 1551), celebrated every year as Shiv Jayanti.",
+        },
+        {
+            "q": "4. Who was the early teacher and administrator who mentored young Shivaji in administration and martial arts?",
+            "options": ["Dadoji Konddeo", "Baji Prabhu Deshpande", "Tanaji Malusare", "Sant Tukaram"],
+            "ans": "Dadoji Konddeo",
+            "fact": "Dadoji Konddeo served as the chief administrator of Shahaji Raje's Pune jagir and helped oversee young Shivaji's training in governance, justice, and revenue management.",
+        },
+        {
+            "q": "5. Which region was granted to young Shivaji and his mother as a jagir (fiefdom) to administer?",
+            "options": ["Satara and Sangli", "Kolhapur and Panhala", "Pune and Supe", "Nashik and Trimbak"],
+            "ans": "Pune and Supe",
+            "fact": "The Pune and Supe jagir became the cradle of Swarajya, where young Shivaji bonded closely with the sturdy Mavala youths of the Sahyadri valleys.",
+        },
+        {
+            "q": "6. Who did young Shivaji Maharaj marry in his early years at Pune in 1640?",
+            "options": ["Maharani Soyarabai", "Maharani Putalabai", "Maharani Sakvarbai", "Maharani Saibai"],
+            "ans": "Maharani Saibai",
+            "fact": "Maharani Saibai (from the Nimbalkar family of Phaltan) was Shivaji Maharaj's first and chief queen, and the mother of Chhatrapati Sambhaji Maharaj.",
+        },
+        {
+            "q": "7. What was the name of the palace built in Pune for Rajmata Jijabai and young Shivaji Maharaj to reside in?",
+            "options": ["Shaniwar Wada", "Lal Mahal", "Vishrambaug Wada", "Bhide Wada"],
+            "ans": "Lal Mahal",
+            "fact": "Lal Mahal ('Red Palace') was constructed by Shahaji Raje in Pune around 1630 and was also the site of Shivaji Maharaj's daring 1663 night raid on Shaista Khan.",
+        },
+        {
+            "q": "8. Before settling in the Pune jagir, where did young Shivaji and Rajmata Jijabai stay for a few years with Shahaji Raje?",
+            "options": ["Agra", "Bijapur", "Bangalore (Bengaluru)", "Golconda"],
+            "ans": "Bangalore (Bengaluru)",
+            "fact": "In Bangalore, Shahaji Raje arranged royal teachers for young Shivaji in horse riding, fencing, Sanskrit, statecraft, and diplomacy before sending him to govern Pune.",
+        },
+        {
+            "q": "9. What symbolic act did young Shivaji and Rajmata Jijabai perform to restore prosperity and confidence in the people of Pune, which had been previously devastated by enemy forces?",
+            "options": [
+                "Built a new defensive wall around the city",
+                "Distributed gold coins to every farming family",
+                "Plowed the barren land with a golden plough",
+                "Planted 1,000 banyan trees across the jagir",
+            ],
+            "ans": "Plowed the barren land with a golden plough",
+            "fact": "Plowing the war-torn soil of Pune with a golden plough was a powerful promise of peace and safety that encouraged displaced farmers and artisans to return home.",
+        },
+        {
+            "q": "10. What language was chosen for young Shivaji Maharaj’s Royal Seal (Rajmudra), setting his administration apart from the Persian-dominated courts of the time?",
+            "options": ["Persian", "Sanskrit", "Marathi", "Urdu"],
+            "ans": "Sanskrit",
+            "fact": "Crafted in Sanskrit, the Rajmudra proclaimed that Shivaji's seal would grow like the waxing crescent moon and shine exclusively for the welfare of the people.",
+        },
+    ],
+    "Oath": [
+        {
+            "q": "Shivaji Maharaj pledged his life to establish Hindavi Swarajya at Raireshwar. If you were to take a similar lifelong oath today—whether for your country, your education, or your family—what would it be, and why?",
+            "type": "descriptive",
+        }
+    ],
+    "Torna": [
+        {
+            "q": "1. Which was the first fort captured by Shivaji Maharaj?",
+            "options": ["Rajgad", "Torna", "Sinhagad", "Shivneri"],
+            "ans": "Torna",
+            "fact": "Towering at 1,403 meters in Pune district, Torna was the very first fort brought under the saffron banner of Swarajya.",
+        },
+        {
+            "q": "2. At what age did Shivaji Maharaj capture Torna?",
+            "options": ["14 years", "16 years", "21 years", "25 years"],
+            "ans": "16 years",
+            "fact": "Capturing a formidable mountain fortress at just 16 years old showed Shivaji Maharaj's extraordinary courage, planning, and leadership early in life.",
+        },
+        {
+            "q": "3. In which year did Shivaji Maharaj capture Torna?",
+            "options": ["1630", "1640", "1646", "1656"],
+            "ans": "1646",
+            "fact": "In 1646—just a year after the sacred Oath at Raireshwar—young Shivaji turned his dream of Swarajya into reality at Torna.",
+        },
+        {
+            "q": "4. Before Torna, which kingdom held control over the fort?",
+            "options": ["Mughals", "Bijapur Sultanate (Adil Shahi)", "Ahmadnagar Sultanate", "Marathas"],
+            "ans": "Bijapur Sultanate (Adil Shahi)",
+            "fact": "Torna lay under the Bijapur (Adil Shahi) Sultanate, whose ruler Mohammed Adil Shah was seriously ill at the time, creating a strategic window of opportunity.",
+        },
+        {
+            "q": "5. How did Shivaji Maharaj capture Torna?",
+            "options": [
+                "Through a fierce battle",
+                "By persuading the fort commander strategically",
+                "Using large siege engines",
+                "It was gifted to him",
+            ],
+            "ans": "By persuading the fort commander strategically",
+            "fact": "Shivaji Maharaj valued human life and clever diplomacy—winning Torna through smart negotiation and local support without needless bloodshed.",
+        },
+        {
+            "q": "6. What new name did Shivaji Maharaj give to Torna?",
+            "options": ["Pratapgad", "Vishalgad", "Prachandagad", "Lohagad"],
+            "ans": "Prachandagad",
+            "fact": "Impressed by its massive sprawl and steep cliffs, Shivaji Maharaj renamed Torna 'Prachandagad', meaning 'The Gigantic Fort'.",
+        },
+        {
+            "q": "7. What was found at Torna during fortifications?",
+            "options": ["Ancient scriptures", "Secret weapons", "Immense treasure", "A new spring"],
+            "ans": "Immense treasure",
+            "fact": "Workers repairing the ramparts near the Menghai Devi temple uncovered buried pots overflowing with gold coins ('Mohurs'), hailed as a blessing for Swarajya.",
+        },
+        {
+            "q": "8. Who helped Shivaji Maharaj in the capture of Torna?",
+            "options": ["Tanhaji Malusare", "Baji Prabhu Deshpande", "Yesaji Kank", "All of the above"],
+            "ans": "All of the above",
+            "fact": "Loyal Mavala companions stood shoulder-to-shoulder with young Shivaji, turning small bands of local youths into an unstoppable force.",
+        },
+        {
+            "q": "9. Which nearby fort did Shivaji build using the wealth found at Torna?",
+            "options": ["Raigad", "Sinhagad", "Rajgad", "Purandar"],
+            "ans": "Rajgad",
+            "fact": "Using the treasure from Torna, Shivaji Maharaj fortified the neighboring Murumbdev hill and named it Rajgad ('King of Forts'), which served as Swarajya's capital for over 25 years.",
+        },
+        {
+            "q": "10. Torna fort is located near which prominent peak?",
+            "options": ["Kalsubai", "Raigad", "Pratapgad", "Junnar"],
+            "ans": "Junnar",
+            "fact": "Set high in the Sahyadri mountain range of Pune district, Torna's dramatic ridges and valleys made it an ideal natural stronghold for the young Swarajya movement.",
+        },
+    ],
+}
+
+
+# --- INTERACTIVE TIMELINE MILESTONES ---
+TIMELINE_EVENTS = [
+    {
+        "year": "1630",
+        "title": "Birth of a Lion at Shivneri Fort",
+        "icon": "🦁",
+        "place": "Shivneri Fort, Junnar",
+        "summary": "On February 19, 1630, Shivaji Maharaj was born to Shahaji Raje and Rajmata Jijabai. Named after Goddess Shivai, he grew up hearing tales of bravery, justice, and self-rule.",
+        "lesson": "Great visions begin with strong values nurtured at home.",
+    },
+    {
+        "year": "1645",
+        "title": "The Sacred Oath at Raireshwar",
+        "icon": "🔥",
+        "place": "Raireshwar Temple, Bhor",
+        "summary": "At just 15, young Shivaji gathered his Mavala companions in the temple of Raireshwar and pledged his life to establish Hindavi Swarajya—a kingdom ruled for the welfare of its people.",
+        "lesson": "A fearless purpose unites ordinary people to achieve extraordinary things.",
+    },
+    {
+        "year": "1646",
+        "title": "Capture of Torna (Prachandagad)",
+        "icon": "⛰️",
+        "place": "Torna Fort, Pune",
+        "summary": "At age 16, Shivaji Maharaj captured Torna—the very first fort of Swarajya. Hidden treasure discovered during repairs funded the construction of the majestic Rajgad Fort nearby.",
+        "lesson": "Strategy and timing can win victories greater than brute strength alone.",
+    },
+    {
+        "year": "1659",
+        "title": "Triumph at Pratapgad",
+        "icon": "⚔️",
+        "place": "Pratapgad Fort, Satara",
+        "summary": "Facing the massive Adil Shahi army under Afzal Khan, Shivaji Maharaj anticipated treachery, outmaneuvered the general with intelligence and Wagh Nakh, and swiftly expanded Swarajya.",
+        "lesson": "Stay calm under pressure, prepare for the unexpected, and plan two steps ahead.",
+    },
+    {
+        "year": "1666",
+        "title": "The Legendary Escape from Agra",
+        "icon": "🧺",
+        "place": "Agra to Raigad",
+        "summary": "Placed under strict house arrest by Aurangzeb far from home, Shivaji Maharaj hatched a brilliant plan using giant sweet baskets and returned safely across hundreds of miles to his people.",
+        "lesson": "Sharp presence of mind can open doors even inside the tightest prison.",
+    },
+    {
+        "year": "1674",
+        "title": "Coronation as Chhatrapati at Raigad",
+        "icon": "👑",
+        "place": "Raigad Fort, Maharashtra",
+        "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, establishing a sovereign, just administration with an Ashtapradhan council of eight ministers and a strong navy.",
+        "lesson": "True sovereignty is built on institutions, justice, and service to every citizen.",
+    },
+]
+
+
+# --- WARRIOR RANK & PROGRESS HELPERS ---
+def get_progress_stats():
+    total_lineage = len(questions["Lineage"][0]["blanks"])
+    total_early_years = len(questions["Early_Years"])
+    total_weapons = len(questions["Weapons"])
+    total_torna = len(questions["Torna"])
+
+    earned_quiz = (
+        st.session_state.scores.get("Lineage", 0)
+        + st.session_state.scores.get("Early_Years", 0)
+        + st.session_state.scores.get("Weapons", 0)
+        + st.session_state.scores.get("Torna", 0)
+    )
+    possible_quiz = total_lineage + total_early_years + total_weapons + total_torna
+    oath_done = 1 if st.session_state.get("Oath_submitted") else 0
+
+    earned_total = earned_quiz + oath_done
+    possible_total = possible_quiz + 1
+    pct = int(round((earned_total / possible_total) * 100)) if possible_total else 0
+
+    if pct >= 90 and oath_done:
+        rank = ("👑 Sarnobat of Swarajya", "Supreme Champion of the Maratha Realm", "#b8860b", "#fff8dc")
+    elif pct >= 70:
+        rank = ("🏰 Killedar", "Master Guardian of Swarajya Forts", "#6600cc", "#f2e6ff")
+    elif pct >= 45:
+        rank = ("🐎 Sardar", "Valiant Commander of the Sahyadris", "#0066cc", "#e6f2ff")
+    elif pct >= 20:
+        rank = ("🗡️ Shiledar", "Brave Cavalry Warrior of Swarajya", "#00802b", "#e6ffe6")
+    else:
+        rank = ("🚩 Mavala Scout", "Rising Hero of the Sahyadri Valleys", "#cc5200", "#ffeedc")
+
+    chapters_done = sum(
+        1 for ch in ("Lineage", "Weapons", "Torna", "Early_Years", "Oath") if st.session_state.get(f"{ch}_submitted")
+    )
+
+    return {
+        "earned_quiz": earned_quiz,
+        "possible_quiz": possible_quiz,
+        "earned_total": earned_total,
+        "possible_total": possible_total,
+        "pct": pct,
+        "oath_done": bool(oath_done),
+        "chapters_done": chapters_done,
+        "rank_title": rank[0],
+        "rank_desc": rank[1],
+        "rank_color": rank[2],
+        "rank_bg": rank[3],
+    }
+
+
+def check_rank_up_toast():
+    stats = get_progress_stats()
+    prev_rank = st.session_state.get("_last_rank_title")
+    if prev_rank and prev_rank != stats["rank_title"]:
+        st.session_state["_pending_toast"] = f"🎖️ Rank Up! You are now {stats['rank_title']}!"
+    st.session_state["_last_rank_title"] = stats["rank_title"]
+
+
+def flush_pending_toast():
+    msg = st.session_state.pop("_pending_toast", None)
+    if msg:
+        st.toast(msg)
+
+
+def get_chapter_badge(chapter_key):
+    is_sub = st.session_state.get(f"{chapter_key}_submitted", False)
+    saved = st.session_state.get(f"{chapter_key}_saved_answers", {})
+    if chapter_key == "Oath":
+        if is_sub:
+            return "✅ Oath Sealed!", "#007a29", "#e6ffe6"
+        return "✨ Ready to Pledge", "#993300", "#fff5eb"
+
+    total = (
+        len(questions["Lineage"][0]["blanks"])
+        if chapter_key == "Lineage"
+        else len(questions[chapter_key])
+    )
+    score = st.session_state.scores.get(chapter_key, 0)
+    if is_sub:
+        return f"✅ Completed • {score}/{total}", "#007a29", "#e6ffe6"
+    if len(saved) > 0:
+        return f"⏳ In Progress • {len(saved)}/{total}", "#0052cc", "#e6f2ff"
+    return f"✨ {total} Challenges", "#555555", "rgba(255,255,255,0.78)"
+
+
+def build_certificate_html(player_name, stats):
+    safe_name = html.escape(player_name.upper())
+    today_str = datetime.now().strftime("%d %B %Y")
+    oath_text = st.session_state.get("Oath_answer", "").strip()
+    oath_block = ""
+    if oath_text:
+        oath_block = f"""
+        <div class="oath-box">
+            <div class="oath-label">🔥 Solemn Oath of Swarajya</div>
+            <div class="oath-quote">&ldquo;{html.escape(oath_text)}&rdquo;</div>
+        </div>
+        """
+
+    seal_label = "GOLDEN ROYAL SEAL" if stats["chapters_done"] == 5 else "SWARAJYA HONOR SEAL"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swarajya Quest Certificate - {safe_name}</title>
+<style>
+  body {{
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #2b1808;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }}
+  .print-btn {{
+    margin-bottom: 18px;
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(180deg, #ff7a1a, #cc4400);
+    border: 2px solid #ffd27f;
+    border-radius: 10px;
+    cursor: pointer;
+  }}
+  .cert {{
+    max-width: 820px;
+    width: 100%;
+    background: radial-gradient(circle at top, #fffdf5, #fff3d1);
+    border: 10px double #b8860b;
+    border-radius: 18px;
+    padding: 36px 42px;
+    box-sizing: border-box;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+    color: #2c1a0a;
+    text-align: center;
+  }}
+  .banner {{
+    color: #b34700;
+    letter-spacing: 3px;
+    font-size: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }}
+  h1 {{
+    margin: 10px 0 6px 0;
+    font-size: 38px;
+    color: #8b0000;
+  }}
+  .sub {{
+    font-size: 18px;
+    font-style: italic;
+    color: #5c3a16;
+    margin-bottom: 22px;
+  }}
+  .name {{
+    font-size: 36px;
+    font-weight: 900;
+    color: #cc5200;
+    border-bottom: 3px solid #d4af37;
+    display: inline-block;
+    padding: 4px 26px 8px 26px;
+    margin: 8px 0 18px 0;
+  }}
+  .rank-pill {{
+    display: inline-block;
+    background: #fff8dc;
+    border: 2.5px solid #d4af37;
+    border-radius: 30px;
+    padding: 8px 22px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #7a4900;
+    margin-bottom: 22px;
+  }}
+  .scores {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin: 18px 0 22px 0;
+  }}
+  .score-item {{
+    background: rgba(255,255,255,0.8);
+    border: 1.5px solid #e0b861;
+    border-radius: 10px;
+    padding: 10px;
+  }}
+  .score-item strong {{ display: block; font-size: 13px; color: #555; }}
+  .score-item span {{ font-size: 19px; font-weight: 900; color: #8b0000; }}
+  .oath-box {{
+    background: #fff8e6;
+    border-left: 6px solid #cc0000;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    text-align: left;
+  }}
+  .oath-label {{ font-weight: bold; color: #990000; margin-bottom: 6px; }}
+  .oath-quote {{ font-style: italic; font-size: 16px; line-height: 1.5; }}
+  .footer {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1.5px dashed #c99a2e;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    gap: 12px;
+  }}
+  .seal {{
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff6b35, #990000);
+    border: 4px dashed #ffd27f;
+    color: #fff8dc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 8px;
+    box-sizing: border-box;
+    text-align: center;
+  }}
+  @media print {{
+    body {{ background: #fff; padding: 0; }}
+    .print-btn {{ display: none; }}
+    .cert {{ box-shadow: none; }}
+  }}
+</style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  <div class="cert">
+    <div class="banner">🚩 Swarajya Quest • Certificate of Valor 🚩</div>
+    <h1>Royal Citation of Honor</h1>
+    <div class="sub">Proudly presented in celebration of courage, curiosity, and devotion to Swarajya to</div>
+    <div class="name">{safe_name}</div>
+    <div><span class="rank-pill">{html.escape(stats['rank_title'])} &bull; {stats['pct']}% Mastery</span></div>
+    <div class="scores">
+      <div class="score-item"><strong>👑 Family of Bhosales</strong><span>{st.session_state.scores.get('Lineage', 0)} / {len(questions['Lineage'][0]['blanks'])}</span></div>
+      <div class="score-item"><strong>👑 Birth of a Lion</strong><span>{st.session_state.scores.get('Early_Years', 0)} / {len(questions['Early_Years'])}</span></div>
+      <div class="score-item"><strong>🗡️ Guess the Weapon</strong><span>{st.session_state.scores.get('Weapons', 0)} / {len(questions['Weapons'])}</span></div>
+      <div class="score-item"><strong>⛰️ Capture of Torna</strong><span>{st.session_state.scores.get('Torna', 0)} / {len(questions['Torna'])}</span></div>
+      <div class="score-item"><strong>🔥 Oath of Swarajya</strong><span>{'Sealed ✅' if stats['oath_done'] else 'Pending'}</span></div>
+    </div>
+    {oath_block}
+    <div class="footer">
+      <div><strong>Date Awarded:</strong><br>{today_str}</div>
+      <div class="seal">{seal_label}</div>
+      <div><strong>Swarajya Quest</strong><br><em>Designed and conceived by Arya Kanikdale</em></div>
+    </div>
+  </div>
+</body>
+</html>"""
+
+
+def build_oath_scroll_html(player_name, oath_text):
+    safe_name = html.escape(player_name.upper())
+    safe_oath = html.escape(oath_text).replace("\n", "<br>")
+    today_str = datetime.now().strftime("%d %B %Y")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oath of Swarajya - {safe_name}</title>
+<style>
+  body {{
+    font-family: Georgia, serif;
+    background: #2b0f0a;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }}
+  .print-btn {{
+    margin-bottom: 16px;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    background: #b30000;
+    border: 2px solid #ffd27f;
+    border-radius: 10px;
+    cursor: pointer;
+  }}
+  .scroll {{
+    max-width: 720px;
+    width: 100%;
+    background: linear-gradient(180deg, #fffaf0, #fcecc9);
+    border: 8px double #b30000;
+    border-radius: 18px;
+    padding: 36px;
+    box-sizing: border-box;
+    text-align: center;
+    color: #2b1808;
+  }}
+  h1 {{ color: #8b0000; margin-top: 0; }}
+  .oath-body {{
+    font-size: 20px;
+    line-height: 1.7;
+    font-style: italic;
+    background: rgba(255,255,255,0.75);
+    border-left: 6px solid #cc5200;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: left;
+    margin: 22px 0;
+  }}
+  .sig {{
+    margin-top: 24px;
+    font-weight: bold;
+    color: #8b0000;
+    font-size: 18px;
+  }}
+  .foot {{
+    margin-top: 22px;
+    font-size: 13px;
+    color: #555;
+    border-top: 1px dashed #c99a2e;
+    padding-top: 12px;
+  }}
+  @media print {{
+    body {{ background: #fff; padding: 0; }}
+    .print-btn {{ display: none; }}
+  }}
+</style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save Oath Scroll</button>
+  <div class="scroll">
+    <h1>🔥 Solemn Oath of Swarajya 🔥</h1>
+    <div>Inspired by Chhatrapati Shivaji Maharaj at Raireshwar (1645)</div>
+    <div class="oath-body">&ldquo;{safe_oath}&rdquo;</div>
+    <div class="sig">🛡️ Pledged by Warrior {safe_name} &bull; {today_str}</div>
+    <div class="foot">Swarajya Quest • Designed and conceived by Arya Kanikdale</div>
+  </div>
+</body>
+</html>"""
+
+
 # --- BACKGROUND IMAGE & RESPONSIVE CSS FUNCTION ---
 def set_background(image_file):
     encoded_string = get_asset_base64(image_file)
     shared_css = """
             .block-container {
-                background-color: rgba(255, 255, 255, 0.90);
+                background-color: rgba(255, 255, 255, 0.92);
                 padding: 1.5rem;
                 border-radius: 15px;
-                box-shadow: 0px 0px 20px rgba(0,0,0,0.8);
+                box-shadow: 0px 0px 24px rgba(0,0,0,0.8);
                 margin-top: 1rem;
                 max-width: 95%;
             }
@@ -59,7 +718,7 @@ def set_background(image_file):
                 color: #ff6600;
                 font-weight: 900;
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 14px;
                 text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
                 font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
             }
@@ -69,7 +728,7 @@ def set_background(image_file):
             .intro-subtitle {
                 font-size: 22px;
                 text-align: center;
-                margin-bottom: 30px;
+                margin-bottom: 28px;
                 font-weight: bold;
                 color: #333;
             }
@@ -101,7 +760,39 @@ def set_background(image_file):
                 font-weight: bold;
                 text-align: left;
                 margin-left: -1rem;
-                margin-bottom: 15px;
+                margin-bottom: 12px;
+            }
+            .quest-banner {
+                background: linear-gradient(90deg, #fff5e6 0%, #ffebd6 50%, #fff5e6 100%);
+                border: 2.5px solid #ff9933;
+                border-radius: 14px;
+                padding: 12px 18px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
+                box-shadow: 0 3px 10px rgba(204, 82, 0, 0.12);
+            }
+            .quest-banner-rank {
+                font-size: 18px;
+                font-weight: 900;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
+            }
+            .quest-banner-sub {
+                font-size: 13px;
+                color: #555;
+                font-weight: 600;
+            }
+            .quest-banner-score {
+                font-size: 16px;
+                font-weight: 900;
+                color: #8b0000;
+                background: #ffffff;
+                border: 2px solid #ff9933;
+                border-radius: 20px;
+                padding: 5px 14px;
             }
             .level-card {
                 box-sizing: border-box;
@@ -110,7 +801,7 @@ def set_background(image_file):
                 text-align: center;
                 box-shadow: 3px 4px 10px rgba(0,0,0,0.15);
                 margin-bottom: 10px;
-                min-height: 175px;
+                min-height: 192px;
                 height: auto;
                 display: flex;
                 flex-direction: column;
@@ -118,6 +809,11 @@ def set_background(image_file):
                 align-items: center;
                 gap: 6px;
                 overflow: hidden;
+                transition: transform 0.18s ease, box-shadow 0.18s ease;
+            }
+            .level-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 4px 8px 16px rgba(0,0,0,0.2);
             }
             .level-card-icon {
                 font-size: 40px;
@@ -144,6 +840,128 @@ def set_background(image_file):
                 display: inline-block;
                 max-width: 100%;
                 box-sizing: border-box;
+            }
+            .level-card-status {
+                font-size: 12px;
+                font-weight: 800;
+                padding: 3px 10px;
+                border-radius: 20px;
+                margin-top: 4px;
+                border: 1.5px solid rgba(0,0,0,0.12);
+                display: inline-block;
+            }
+            .lore-box {
+                background: linear-gradient(90deg, #fffaf0 0%, #fff3d6 100%);
+                border-left: 5px solid #d4af37;
+                border-radius: 8px;
+                padding: 10px 14px;
+                margin: 6px 0 12px 0;
+                font-size: 15px;
+                color: #3a2610;
+                line-height: 1.5;
+            }
+            .lore-box strong {
+                color: #8a5200;
+            }
+            .oath-scroll-card {
+                background: linear-gradient(180deg, #fffaf0 0%, #fcecc9 100%);
+                border: 6px double #b30000;
+                border-radius: 18px;
+                padding: 28px 32px;
+                margin: 16px 0;
+                box-shadow: 0 8px 24px rgba(139, 0, 0, 0.2);
+                text-align: center;
+            }
+            .oath-scroll-heading {
+                font-family: 'Georgia', serif;
+                font-size: 28px;
+                font-weight: 900;
+                color: #8b0000;
+                margin-bottom: 12px;
+            }
+            .oath-scroll-text {
+                font-family: 'Georgia', serif;
+                font-size: 20px;
+                font-style: italic;
+                line-height: 1.7;
+                color: #2c1a0a;
+                background: rgba(255,255,255,0.75);
+                border-left: 6px solid #cc5200;
+                padding: 18px;
+                border-radius: 8px;
+                text-align: left;
+                margin: 14px 0;
+            }
+            .oath-scroll-sign {
+                font-size: 16px;
+                font-weight: 900;
+                color: #8b0000;
+                margin-top: 12px;
+            }
+            .timeline-card {
+                background: linear-gradient(180deg, #fffdf7 0%, #fff4db 100%);
+                border: 4px solid #cc5200;
+                border-radius: 18px;
+                padding: 28px;
+                margin-top: 12px;
+                box-shadow: 0 8px 22px rgba(0,0,0,0.16);
+            }
+            .timeline-year {
+                display: inline-block;
+                background: #cc5200;
+                color: #fff;
+                font-weight: 900;
+                font-size: 18px;
+                padding: 4px 16px;
+                border-radius: 20px;
+                margin-bottom: 8px;
+            }
+            .timeline-title {
+                font-family: 'Georgia', serif;
+                font-size: 30px;
+                font-weight: 900;
+                color: #7a1f00;
+                margin: 4px 0;
+            }
+            .timeline-place {
+                font-size: 16px;
+                font-weight: 700;
+                color: #8a5200;
+                margin-bottom: 14px;
+            }
+            .timeline-body {
+                font-family: 'Georgia', serif;
+                font-size: 19px;
+                line-height: 1.7;
+                color: #2c1a0a;
+            }
+            .timeline-lesson {
+                margin-top: 16px;
+                background: #fff8dc;
+                border-left: 6px solid #d4af37;
+                padding: 12px 16px;
+                border-radius: 6px;
+                font-size: 17px;
+                font-weight: 800;
+                color: #7a4900;
+            }
+            .rajmudra-seal {
+                max-width: 440px;
+                margin: 18px auto;
+                padding: 28px 24px;
+                background: radial-gradient(circle, #6b2d0c 0%, #3d1605 100%);
+                border: 6px double #ffd27f;
+                border-radius: 24px;
+                color: #ffe8a3;
+                text-align: center;
+                box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+                font-family: 'Georgia', serif;
+            }
+            .rajmudra-sanskrit {
+                font-size: 24px;
+                font-weight: 900;
+                line-height: 1.8;
+                text-shadow: 0 1px 3px rgba(0,0,0,0.6);
             }
             .secrets-heading {
                 color: #ff6600;
@@ -205,6 +1023,16 @@ def set_background(image_file):
                 margin: 0;
                 font-weight: 900;
                 font-style: italic;
+            }
+            .streak-pill {
+                display: inline-block;
+                background: linear-gradient(90deg, #ff6600, #cc0000);
+                color: #fff;
+                font-weight: 900;
+                font-size: 14px;
+                padding: 4px 12px;
+                border-radius: 20px;
+                margin-bottom: 8px;
             }
             div[data-testid="stImage"] img {
                 max-width: 100%;
@@ -299,10 +1127,30 @@ def set_background(image_file):
                 color: #7a1f00 !important;
                 font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif !important;
                 font-weight: 900 !important;
-                font-size: 16px !important;
+                font-size: 15px !important;
             }
             div[class*="st-key-ff_"] button:hover {
                 filter: brightness(1.04) !important;
+                transform: translateY(-2px) !important;
+            }
+
+            /* --- ROYAL CERTIFICATE CTA BUTTON --- */
+            div[class*="st-key-cert_cta"] button {
+                background: linear-gradient(180deg, #f5c542 0%, #c48800 100%) !important;
+                border: 2.5px solid #8a5200 !important;
+                border-radius: 14px !important;
+                box-shadow: 0 4px 0 #6b3f00, 0 6px 14px rgba(138, 82, 0, 0.3) !important;
+                transition: transform 0.14s ease, filter 0.14s ease !important;
+            }
+            div[class*="st-key-cert_cta"] button p,
+            div[class*="st-key-cert_cta"] button span {
+                color: #3d1c00 !important;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif !important;
+                font-weight: 900 !important;
+                font-size: 17px !important;
+            }
+            div[class*="st-key-cert_cta"] button:hover {
+                filter: brightness(1.06) !important;
                 transform: translateY(-2px) !important;
             }
 
@@ -339,7 +1187,7 @@ def set_background(image_file):
                 }
                 .main-title {
                     font-size: 24px !important;
-                    margin-bottom: 12px !important;
+                    margin-bottom: 10px !important;
                 }
                 .intro-title {
                     font-size: 28px !important;
@@ -364,8 +1212,19 @@ def set_background(image_file):
                     margin-left: 0 !important;
                     margin-bottom: 10px !important;
                 }
+                .quest-banner {
+                    padding: 10px 12px !important;
+                    justify-content: center !important;
+                    text-align: center !important;
+                }
+                .quest-banner-rank {
+                    font-size: 16px !important;
+                }
+                .quest-banner-score {
+                    font-size: 14px !important;
+                }
                 .level-card {
-                    min-height: 125px !important;
+                    min-height: 135px !important;
                     padding: 12px 10px !important;
                     gap: 4px !important;
                 }
@@ -416,6 +1275,28 @@ def set_background(image_file):
                 .fun-fact-quote-text {
                     font-size: 17px !important;
                 }
+                .oath-scroll-card {
+                    padding: 18px 14px !important;
+                }
+                .oath-scroll-heading {
+                    font-size: 22px !important;
+                }
+                .oath-scroll-text {
+                    font-size: 16px !important;
+                    padding: 12px !important;
+                }
+                .timeline-card {
+                    padding: 16px 14px !important;
+                }
+                .timeline-title {
+                    font-size: 22px !important;
+                }
+                .timeline-body {
+                    font-size: 16px !important;
+                }
+                .rajmudra-sanskrit {
+                    font-size: 18px !important;
+                }
                 div[data-testid="stElementContainer"]:has(.mobile-hud) {
                     display: block !important;
                 }
@@ -431,7 +1312,7 @@ def set_background(image_file):
                     text-align: center;
                 }
                 .mobile-hud-top {
-                    font-size: 15px;
+                    font-size: 14px;
                     font-weight: 900;
                     color: #cc5200;
                 }
@@ -472,102 +1353,21 @@ def set_background(image_file):
         st.warning(f"Background image '{image_file}' not found in the directory.")
 
 
-# --- QUESTION BANK ---
-questions = {
-    "Weapons": [
-        {
-            "id": "wagh_nakh",
-            "image_path": "wagh_nakh.png",
-            "answers": ["wagh nakh", "wagh-nakh", "tiger claws", "waghnakh"],
-            "label": "Can you identify this iconic weapon used for close-quarters combat?",
-        },
-        {
-            "id": "khanjir",
-            "image_path": "khanjir.png",
-            "answers": ["khanjir", "khanjar", "dagger", "curved dagger"],
-            "label": "What kind of sharp, curved weapon is this?",
-        },
-        {
-            "id": "dandpatta",
-            "image_path": "dandpatta.png",
-            "answers": ["dandpatta", "danda patta", "patta", "gauntlet sword", "sword", "gauntlet", "guantlet"],
-            "label": "Identify this unique long-bladed weapon featuring a gauntlet handle.",
-        },
-        {
-            "id": "bichwa",
-            "image_path": "bichwa.png",
-            "answers": ["bichwa", "bichhwa", "scorpion's sting", "bichua", "dagger"],
-            "label": "This dagger is designed to mimic a certain venomous creature. What is it called?",
-        },
-        {
-            "id": "firangi",
-            "image_path": "firangi.png",
-            "answers": ["firangi", "phirangi", "straight sword", "sword"],
-            "label": "This is a straight, often imported-blade sword. Name it.",
-        },
-        {
-            "id": "katara",
-            "image_path": "katara.png",
-            "answers": ["katara", "katar", "punch dagger", "kattari", "dagger"],
-            "label": "Identify this distinct type of push dagger, known for its H-shaped handle.",
-        },
-    ],
-    "Lineage": [
-        {
-            "q": "Analyze the royal family tree shown below. Identify the missing members and fill in their correct names in the corresponding fields (press Enter after each name).",
-            "type": "fill_in_the_blanks",
-            "blanks": [
-                {"id": "mother", "label": "1. Labeled 'MOTHER'", "ans": ["jijabai", "jijau", "jijamata", "jija bai", "rajmata jijabai"]},
-                {"id": "brother", "label": "2. Labeled 'BROTHER'", "ans": ["sambhaji bhosale", "sambhaji", "sambhaji shahaji", "sambhajiraje", "sambhaji raje"]},
-                {
-                    "id": "wife3",
-                    "label": "3. Labeled 'ANOTHER WIFE'",
-                    "ans": [
-                        "putalabai", "putala bai", "putalaraje", "kashibai",
-                        "saguna bai", "sagunabai", "gunavanta bai", "gunavantabai",
-                        "sakvar bai", "sakvarbai",
-                    ],
-                },
-                {"id": "elder_son", "label": "4. Labeled 'ELDER SON'", "ans": ["sambhaji maharaj", "sambhaji", "chhatrapati sambhaji", "sambhajiraje", "sambhaji raje"]},
-                {"id": "grandson", "label": "5. Labeled 'SON OF ELDER SON'", "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "shahuraje", "shahu raje"]},
-            ],
-        }
-    ],
-    "Early_Years": [
-        {"q": "1. Where was Shivaji Maharaj born?", "options": ["Raigad Fort", "Shivneri Fort", "Pratapgad Fort", "Purandar Fort"], "ans": "Shivneri Fort"},
-        {"q": "2. Which local deity was young Shivaji named after?", "options": ["Goddess Tulja Bhavani", "Goddess Mahalakshmi", "Goddess Shivai", "Goddess Ambabai"], "ans": "Goddess Shivai"},
-        {"q": "3. In which year was Shivaji Maharaj born?", "options": ["1630", "1627", "1674", "1680"], "ans": "1630"},
-        {"q": "4. Who was the early teacher and administrator who mentored young Shivaji in administration and martial arts?", "options": ["Dadoji Konddeo", "Baji Prabhu Deshpande", "Tanaji Malusare", "Sant Tukaram"], "ans": "Dadoji Konddeo"},
-        {"q": "5. Which region was granted to young Shivaji and his mother as a jagir (fiefdom) to administer?", "options": ["Satara and Sangli", "Kolhapur and Panhala", "Pune and Supe", "Nashik and Trimbak"], "ans": "Pune and Supe"},
-        {"q": "6. Who did young Shivaji Maharaj marry in his early years at Pune in 1640?", "options": ["Maharani Soyarabai", "Maharani Putalabai", "Maharani Sakvarbai", "Maharani Saibai"], "ans": "Maharani Saibai"},
-        {"q": "7. What was the name of the palace built in Pune for Rajmata Jijabai and young Shivaji Maharaj to reside in?", "options": ["Shaniwar Wada", "Lal Mahal", "Vishrambaug Wada", "Bhide Wada"], "ans": "Lal Mahal"},
-        {"q": "8. Before settling in the Pune jagir, where did young Shivaji and Rajmata Jijabai stay for a few years with Shahaji Raje?", "options": ["Agra", "Bijapur", "Bangalore (Bengaluru)", "Golconda"], "ans": "Bangalore (Bengaluru)"},
-        {"q": "9. What symbolic act did young Shivaji and Rajmata Jijabai perform to restore prosperity and confidence in the people of Pune, which had been previously devastated by enemy forces?", "options": ["Built a new defensive wall around the city", "Distributed gold coins to every farming family", "Plowed the barren land with a golden plough", "Planted 1,000 banyan trees across the jagir"], "ans": "Plowed the barren land with a golden plough"},
-        {"q": "10. What language was chosen for young Shivaji Maharaj’s Royal Seal (Rajmudra), setting his administration apart from the Persian-dominated courts of the time?", "options": ["Persian", "Sanskrit", "Marathi", "Urdu"], "ans": "Sanskrit"},
-    ],
-    "Oath": [
-        {"q": "Shivaji Maharaj pledged his life to establish Hindavi Swarajya at Raireshwar. If you were to take a similar lifelong oath today—whether for your country, your education, or your family—what would it be, and why?", "type": "descriptive"}
-    ],
-    "Torna": [
-        {"q": "1. Which was the first fort captured by Shivaji Maharaj?", "options": ["Rajgad", "Torna", "Sinhagad", "Shivneri"], "ans": "Torna"},
-        {"q": "2. At what age did Shivaji Maharaj capture Torna?", "options": ["14 years", "16 years", "21 years", "25 years"], "ans": "16 years"},
-        {"q": "3. In which year did Shivaji Maharaj capture Torna?", "options": ["1630", "1640", "1646", "1656"], "ans": "1646"},
-        {"q": "4. Before Torna, which kingdom held control over the fort?", "options": ["Mughals", "Bijapur Sultanate (Adil Shahi)", "Ahmadnagar Sultanate", "Marathas"], "ans": "Bijapur Sultanate (Adil Shahi)"},
-        {"q": "5. How did Shivaji Maharaj capture Torna?", "options": ["Through a fierce battle", "By persuading the fort commander strategically", "Using large siege engines", "It was gifted to him"], "ans": "By persuading the fort commander strategically"},
-        {"q": "6. What new name did Shivaji Maharaj give to Torna?", "options": ["Pratapgad", "Vishalgad", "Prachandagad", "Lohagad"], "ans": "Prachandagad"},
-        {"q": "7. What was found at Torna during fortifications?", "options": ["Ancient scriptures", "Secret weapons", "Immense treasure", "A new spring"], "ans": "Immense treasure"},
-        {"q": "8. Who helped Shivaji Maharaj in the capture of Torna?", "options": ["Tanhaji Malusare", "Baji Prabhu Deshpande", "Yesaji Kank", "All of the above"], "ans": "All of the above"},
-        {"q": "9. Which nearby fort did Shivaji build using the wealth found at Torna?", "options": ["Raigad", "Sinhagad", "Rajgad", "Purandar"], "ans": "Rajgad"},
-        {"q": "10. Torna fort is located near which prominent peak?", "options": ["Kalsubai", "Raigad", "Pratapgad", "Junnar"], "ans": "Junnar"},
-    ],
-}
-
-
 # --- INITIALIZE / RESET SESSION STATE ---
 def init_or_reset_state(keep_player=False):
     existing_player = st.session_state.get("player_name", "") if keep_player else ""
 
-    prefixes = ("guess_", "ch_", "Early_Years_", "Torna_", "Oath_", "Lineage_", "Weapons_", "weapon_form_")
+    prefixes = (
+        "guess_",
+        "ch_",
+        "Early_Years_",
+        "Torna_",
+        "Oath_",
+        "Lineage_",
+        "Weapons_",
+        "weapon_form_",
+        "streak_",
+    )
     for key in list(st.session_state.keys()):
         if key.startswith(prefixes) or "answer" in key or "input" in key:
             del st.session_state[key]
@@ -576,6 +1376,8 @@ def init_or_reset_state(keep_player=False):
     st.session_state.player_name = existing_player
     st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
+    st.session_state["_last_rank_title"] = "🚩 Mavala Scout"
+    st.session_state.pop("_pending_toast", None)
 
     for chapter in questions.keys():
         st.session_state[f"{chapter}_submitted"] = False
@@ -602,6 +1404,7 @@ def retry_chapter(chapter_key):
     st.session_state[f"{chapter_key}_check_unattempted"] = False
     st.session_state.pop(f"{chapter_key}_user_answers", None)
     st.session_state.pop(f"{chapter_key}_saved_answers", None)
+    st.session_state.pop(f"streak_{chapter_key}", None)
 
     if chapter_key == "Weapons":
         st.session_state.weapon_guess_index = 0
@@ -620,9 +1423,14 @@ def retry_chapter(chapter_key):
             st.session_state.pop(f"{chapter_key}_{i}_locked", None)
 
 
-# --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
+def apply_oath_starter(starter_text):
+    st.session_state["Oath_input"] = starter_text
+
+
+# --- LEFT SIDEBAR: PROFILE, RANK & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
     safe_name = html.escape(st.session_state.player_name.upper())
+    stats = get_progress_stats()
 
     if st.sidebar.button("🔄 Reclaim Swarajya", type="secondary", width="stretch"):
         init_or_reset_state(keep_player=True)
@@ -634,16 +1442,22 @@ if st.session_state.player_name:
 
     st.sidebar.markdown(
         f"""
-    <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 20px;">
-        <div style='color: #cc5200; text-align: center; font-size: 28px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</div>
-        <div style='text-align: center; color: #333; font-weight: 900; font-size: 24px; margin: 5px 0 0 0;'>{safe_name}</div>
+    <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 14px;">
+        <div style='color: #cc5200; text-align: center; font-size: 26px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</div>
+        <div style='text-align: center; color: #333; font-weight: 900; font-size: 23px; margin: 4px 0 8px 0;'>{safe_name}</div>
+        <div style='background-color: {stats["rank_bg"]}; color: {stats["rank_color"]}; border: 2px solid {stats["rank_color"]}; border-radius: 20px; padding: 4px 10px; font-size: 14px; font-weight: 900; display: inline-block;'>
+            {stats["rank_title"]}
+        </div>
     </div>
     """,
         unsafe_allow_html=True,
     )
 
+    st.sidebar.progress(stats["pct"] / 100.0, text=f"Swarajya Mastery: {stats['pct']}%")
+    st.sidebar.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+
     st.sidebar.markdown(
-        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY WINS 🌟</div>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY PROUD WINS 🌟</div>",
         unsafe_allow_html=True,
     )
 
@@ -656,8 +1470,8 @@ if st.session_state.player_name:
         st.sidebar.markdown(
             f"""
         <div style="background-color: {bg}; padding: 10px; border-radius: 10px; border: 2px solid {border}; margin-bottom: 10px;">
-            <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">{emoji} {title}</div>
-            <div style="font-size: 20px; font-weight: 900; color: {border}; text-align: right;">{score} / {total}</div>
+            <div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">{emoji} {title}</div>
+            <div style="font-size: 19px; font-weight: 900; color: {border}; text-align: right;">{score} / {total}</div>
         </div>
         """,
             unsafe_allow_html=True,
@@ -667,12 +1481,12 @@ if st.session_state.player_name:
     score_box("👑", "Birth of a Lion", st.session_state.scores.get("Early_Years", 0), total_early_years, "#e6f2ff", "#0066cc")
     score_box("🗡️", "Guess the Weapon", st.session_state.scores.get("Weapons", 0), total_weapons, "#e6ffe6", "#009933")
 
-    oath_status = "Done ✅" if st.session_state.get("Oath_submitted") else "-"
+    oath_status = "Sealed ✅" if st.session_state.get("Oath_submitted") else "-"
     st.sidebar.markdown(
         f"""
     <div style="background-color: #ffe6e6; padding: 10px; border-radius: 10px; border: 2px solid #cc0000; margin-bottom: 10px;">
-        <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">🔥 Oath of Swarajya</div>
-        <div style="font-size: 20px; font-weight: 900; color: #cc0000; text-align: right;">{oath_status}</div>
+        <div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">🔥 Oath of Swarajya</div>
+        <div style="font-size: 19px; font-weight: 900; color: #cc0000; text-align: right;">{oath_status}</div>
     </div>
     """,
         unsafe_allow_html=True,
@@ -680,27 +1494,26 @@ if st.session_state.player_name:
 
     score_box("⛰️", "Capture of Torna", st.session_state.scores.get("Torna", 0), total_torna, "#f2e6ff", "#6600cc")
 
+    st.sidebar.write("---")
+    st.sidebar.button(
+        "🏅 Royal Certificate",
+        key="sidebar_cert_btn",
+        type="primary",
+        on_click=navigate_to,
+        args=("Certificate",),
+        width="stretch",
+    )
+
 
 def render_mobile_hud():
     if st.session_state.player_name:
         safe_name = html.escape(st.session_state.player_name.upper())
-        earned = (
-            st.session_state.scores.get("Lineage", 0)
-            + st.session_state.scores.get("Early_Years", 0)
-            + st.session_state.scores.get("Weapons", 0)
-            + st.session_state.scores.get("Torna", 0)
-        )
-        possible = (
-            len(questions["Lineage"][0]["blanks"])
-            + len(questions["Early_Years"])
-            + len(questions["Weapons"])
-            + len(questions["Torna"])
-        )
+        stats = get_progress_stats()
         st.markdown(
             f"""
             <div class="mobile-hud">
-                <div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; 🌟 Score: {earned} / {possible}</div>
-                <div class="mobile-hud-tip">Tap top-left ≫ for Proud Wins, Reclaim Swarajya &amp; New Warrior</div>
+                <div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; {stats["rank_title"]} &nbsp;|&nbsp; 🌟 {stats["earned_quiz"]}/{stats["possible_quiz"]}</div>
+                <div class="mobile-hud-tip">Tap top-left ≫ for Proud Wins, Certificate, Reclaim Swarajya &amp; New Warrior</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -710,11 +1523,8 @@ def render_mobile_hud():
 # --- HELPER TO RENDER COMPACT LEVEL CARDS ---
 def render_level_card(title, subtitle, icon, bg_color, border_color, target_page, button_label="PLAY", text_color=None):
     title_color = text_color or border_color
-    subtitle_html = (
-        f'<div class="level-card-subtitle">📅 {subtitle}</div>'
-        if subtitle
-        else ""
-    )
+    subtitle_html = f'<div class="level-card-subtitle">📅 {subtitle}</div>' if subtitle else ""
+    badge_text, badge_fg, badge_bg = get_chapter_badge(target_page)
 
     st.markdown(
         f"""
@@ -722,6 +1532,7 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
         <div class="level-card-icon">{icon}</div>
         <div class="level-card-title" style="color: {title_color};">{title}</div>
         {subtitle_html}
+        <div class="level-card-status" style="color: {badge_fg}; background-color: {badge_bg};">{badge_text}</div>
     </div>
     """,
         unsafe_allow_html=True,
@@ -732,7 +1543,21 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
 
 # --- LEVEL MENU RENDERER ---
 def render_level_menu():
+    stats = get_progress_stats()
     st.markdown('<div class="main-title">📜 Choose Your Adventure Level!</div>', unsafe_allow_html=True)
+
+    st.markdown(
+        f"""
+        <div class="quest-banner">
+            <div>
+                <div class="quest-banner-rank" style="color: {stats['rank_color']};">{stats['rank_title']}</div>
+                <div class="quest-banner-sub">{stats['rank_desc']} &bull; Chapters Completed: {stats['chapters_done']} / 5</div>
+            </div>
+            <div class="quest-banner-score">🌟 Total Mastery: {stats['pct']}% ({stats['earned_quiz']} / {stats['possible_quiz']} pts)</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -742,7 +1567,7 @@ def render_level_menu():
     with col3:
         render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna", "🚩 March to Win")
 
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     _, col4, col5, _ = st.columns([1, 2, 2, 1])
     with col4:
@@ -750,39 +1575,66 @@ def render_level_menu():
     with col5:
         render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath", "🔥 It's All Yours")
 
-    # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
-    st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
+    # --- HALL OF VALOR / ROYAL CERTIFICATE CTA ---
+    _, cert_col, _ = st.columns([1, 2, 1])
+    with cert_col:
+        cert_label = (
+            "🏆 Claim Your Golden Royal Certificate!"
+            if stats["chapters_done"] == 5
+            else "🏅 View & Download Your Warrior Certificate"
+        )
+        st.button(
+            cert_label,
+            key="cert_cta_map",
+            type="secondary",
+            on_click=navigate_to,
+            args=("Certificate",),
+            width="stretch",
+        )
+
+    # --- SECRETS OF SWARAJYA SECTION (FUN FACTS & EXPLORERS) ---
+    st.markdown("<hr style='border: 2px dashed #ff9933; margin: 28px 0 18px 0;'>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='secrets-heading'>✨ Secrets of Swarajya ✨</div>",
+        "<div class='secrets-heading'>✨ Secrets &amp; Chronicles of Swarajya ✨</div>",
         unsafe_allow_html=True,
     )
 
-    _, ff1, ff2, _ = st.columns([1, 2, 2, 1])
+    ff1, ff2, ff3, ff4 = st.columns(4)
     with ff1:
         st.button("⭐ True Wealth", key="ff_wealth", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact",))
     with ff2:
         st.button("⭐ Afzal Khan Strategy", key="ff_afzal", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact_Afzal",))
+    with ff3:
+        st.button("🔱 The Royal Seal", key="ff_rajmudra", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact_Rajmudra",))
+    with ff4:
+        st.button("🗺️ Swarajya Timeline", key="ff_timeline", width="stretch", type="secondary", on_click=navigate_to, args=("Timeline",))
 
 
-# --- WEAPONS LEVEL RENDERER ---
+# --- WEAPONS LEVEL RENDERER (HINTS + LORE + SMOOTH NEXT BUTTON) ---
 def render_weapon_guess(chapter_key):
     total_weapons = len(questions[chapter_key])
     saved_key = f"{chapter_key}_saved_answers"
     if saved_key not in st.session_state:
         st.session_state[saved_key] = {}
 
-    # Skip past any weapons already answered
-    while (
-        st.session_state.weapon_guess_index < total_weapons
-        and st.session_state.weapon_guess_index in st.session_state[saved_key]
-    ):
-        st.session_state.weapon_guess_index += 1
-
     if st.session_state.weapon_guess_index >= total_weapons:
         st.session_state[f"{chapter_key}_submitted"] = True
         score = st.session_state.scores[chapter_key]
         st.success(f"🎉 Awesome job {st.session_state.player_name}! You guessed {score} out of {total_weapons} weapons correctly.")
-        st.balloons()
+        if score >= 4:
+            st.balloons()
+
+        with st.expander("📖 Review the Royal Armory & Weapon Facts", expanded=False):
+            for i, w in enumerate(questions[chapter_key]):
+                user_ans = st.session_state[saved_key].get(i, "-")
+                is_right = matches_any_answer(user_ans, w["answers"])
+                icon = "✅" if is_right else "❌"
+                st.markdown(
+                    f"**{i + 1}. {w['answers'][0].title()}** {icon} — *Your guess:* `{user_ans}`  \n"
+                    f"📜 {w['fact']}"
+                )
+                if i < total_weapons - 1:
+                    st.write("---")
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
@@ -794,6 +1646,13 @@ def render_weapon_guess(chapter_key):
 
     idx = st.session_state.weapon_guess_index
     q_data = questions[chapter_key][idx]
+    answered_count = len(st.session_state[saved_key])
+    st.progress(answered_count / total_weapons, text=f"Armory Progress: {answered_count} / {total_weapons} identified")
+
+    streak = st.session_state.get(f"streak_{chapter_key}", 0)
+    if streak >= 2:
+        st.markdown(f"<div class='streak-pill'>🔥 {streak} Correct in a Row!</div>", unsafe_allow_html=True)
+
     st.markdown(f"<h3 style='color: #0066cc;'>Question {idx + 1} of {total_weapons}</h3>", unsafe_allow_html=True)
     st.markdown(f"**{q_data['label']}**")
 
@@ -803,43 +1662,67 @@ def render_weapon_guess(chapter_key):
     else:
         st.warning(f"⚠️ Image '{q_data['image_path']}' not found in the directory.")
 
-    with st.form(key=f"weapon_form_{idx}", border=False):
-        col_input, col_submit = st.columns([3, 7], vertical_alignment="bottom")
-        user_guess = col_input.text_input(
-            "Type your guess here:",
-            key=f"guess_{idx}",
-            placeholder="e.g., wagh nakh",
-            autocomplete="off",
-        )
-        submit_guess = col_submit.form_submit_button("Submit Guess", type="primary")
+    if idx not in st.session_state[saved_key]:
+        with st.expander("💡 Need a Clue?", expanded=False):
+            st.info(q_data["hint"])
 
-    if submit_guess:
-        cleaned_guess = user_guess.strip()
-        if not cleaned_guess:
-            st.warning("Please enter a guess.")
-            return
+        with st.form(key=f"weapon_form_{idx}", border=False):
+            col_input, col_submit = st.columns([3, 7], vertical_alignment="bottom")
+            user_guess = col_input.text_input(
+                "Type your guess here:",
+                key=f"guess_{idx}",
+                placeholder="e.g., wagh nakh",
+                autocomplete="off",
+            )
+            submit_guess = col_submit.form_submit_button("Submit Guess", type="primary")
 
-        st.session_state[saved_key][idx] = cleaned_guess
-        st.session_state.scores[chapter_key] = sum(
-            1
-            for q_idx, guess in st.session_state[saved_key].items()
-            if guess.lower() in questions[chapter_key][q_idx]["answers"]
-        )
+        if submit_guess:
+            cleaned_guess = user_guess.strip()
+            if not cleaned_guess:
+                st.warning("Please enter a guess.")
+                return
 
-        normalized_guess = cleaned_guess.lower()
-        if normalized_guess in q_data["answers"]:
-            st.success(f"✅ Correct! It is indeed a **{normalized_guess.title()}**.")
+            st.session_state[saved_key][idx] = cleaned_guess
+            is_correct = matches_any_answer(cleaned_guess, q_data["answers"])
+
+            if is_correct:
+                new_streak = st.session_state.get(f"streak_{chapter_key}", 0) + 1
+                st.session_state[f"streak_{chapter_key}"] = new_streak
+                if new_streak == 3:
+                    st.session_state["_pending_toast"] = "🔥 Hat-trick! 3 Weapons Identified in a Row!"
+            else:
+                st.session_state[f"streak_{chapter_key}"] = 0
+
+            st.session_state.scores[chapter_key] = sum(
+                1
+                for q_idx, guess in st.session_state[saved_key].items()
+                if matches_any_answer(guess, questions[chapter_key][q_idx]["answers"])
+            )
+            check_rank_up_toast()
+            st.rerun()
+    else:
+        saved_guess = st.session_state[saved_key][idx]
+        if matches_any_answer(saved_guess, q_data["answers"]):
+            st.success(f"✅ Correct! It is indeed a **{q_data['answers'][0].title()}**.")
         else:
             st.error(f"❌ Well Tried, but the correct answer is **{q_data['answers'][0].title()}**.")
 
-        time.sleep(2)
-        st.session_state.weapon_guess_index = idx + 1
-        st.rerun()
+        st.markdown(
+            f"<div class='lore-box'><strong>📜 Royal Armory Fact:</strong> {q_data['fact']}</div>",
+            unsafe_allow_html=True,
+        )
+
+        next_label = "➡️ Next Weapon" if idx + 1 < total_weapons else "🏆 View Armory Score"
+        if st.button(next_label, key=f"next_weapon_{idx}", type="primary"):
+            st.session_state.weapon_guess_index = idx + 1
+            st.rerun()
 
 
-# --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
+# --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + HINTS + LORE + REVIEW SHEET) ---
 def render_lineage(chapter_key):
     q_data = questions[chapter_key][0]
+    blanks = q_data["blanks"]
+    total_blanks = len(blanks)
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
     check_unattempted = st.session_state.get(f"{chapter_key}_check_unattempted", False)
 
@@ -848,6 +1731,9 @@ def render_lineage(chapter_key):
         st.session_state[saved_key] = {}
 
     if not is_submitted:
+        answered_count = len(st.session_state[saved_key])
+        st.progress(answered_count / total_blanks, text=f"Family Tree Progress: {answered_count} / {total_blanks} filled")
+
         st.markdown(f"**{q_data['q']}**")
 
         image_filename = "Shivaji_Family_Tree2.png"
@@ -861,12 +1747,16 @@ def render_lineage(chapter_key):
         else:
             st.warning(f"⚠️ '{image_filename}' not found in the directory.")
 
+        with st.expander("💡 Need Hints for the Royal Family Tree?", expanded=False):
+            for idx, blank in enumerate(blanks, start=1):
+                st.markdown(f"**{idx}. {blank['label'].split('. ', 1)[-1]}:** {blank['hint']}")
+
         st.write("---")
 
         score = 0
         unattempted = []
 
-        for idx, blank in enumerate(q_data["blanks"], start=1):
+        for idx, blank in enumerate(blanks, start=1):
             blank_id = blank["id"]
             state_key = f"ch_{blank_id}"
             saved_val = st.session_state[saved_key].get(blank_id)
@@ -882,9 +1772,10 @@ def render_lineage(chapter_key):
                     st.session_state[saved_key][blank_id] = user_val.strip()
                     st.session_state.scores[chapter_key] = sum(
                         1
-                        for b in q_data["blanks"]
-                        if st.session_state[saved_key].get(b["id"], "").lower() in b["ans"]
+                        for b in blanks
+                        if matches_any_answer(st.session_state[saved_key].get(b["id"], ""), b["ans"])
                     )
+                    check_rank_up_toast()
                     st.rerun()
                 else:
                     unattempted.append(f"#{idx}")
@@ -897,11 +1788,15 @@ def render_lineage(chapter_key):
                     key=f"{state_key}_locked",
                     disabled=True,
                 )
-                if saved_val.lower() in blank["ans"]:
+                if matches_any_answer(saved_val, blank["ans"]):
                     score += 1
                     st.success(f"✅ Correct! ({saved_val})")
                 else:
                     st.error(f"❌ Well Tried, but the correct answer is **{blank['ans'][0].title()}**.")
+                st.markdown(
+                    f"<div class='lore-box'><strong>📜 Royal Lineage Note:</strong> {blank['fact']}</div>",
+                    unsafe_allow_html=True,
+                )
 
         st.session_state.scores[chapter_key] = score
 
@@ -913,13 +1808,25 @@ def render_lineage(chapter_key):
             else:
                 st.session_state[f"{chapter_key}_check_unattempted"] = False
                 st.session_state[f"{chapter_key}_submitted"] = True
+                check_rank_up_toast()
                 st.rerun()
     else:
         score = st.session_state.scores[chapter_key]
-        st.success(f"🎉 You got {score} out of {len(q_data['blanks'])} correct!")
+        st.success(f"🎉 You got {score} out of {total_blanks} correct!")
         st.info("Verified Answers: Mother (Jijabai), Brother (Sambhaji), Wife (Putalabai/Sakvarbai), Elder Son (Sambhaji), Grandson (Shahu)")
         if score >= 4:
             st.balloons()
+
+        with st.expander("📖 Review Your Lineage Answers & Historical Notes", expanded=False):
+            for idx, blank in enumerate(blanks, start=1):
+                saved_val = st.session_state[saved_key].get(blank["id"], "-")
+                ok = matches_any_answer(saved_val, blank["ans"])
+                st.markdown(
+                    f"**{blank['label']}** {'✅' if ok else '❌'} — *Your answer:* `{saved_val}` | *Accepted:* **{blank['ans'][0].title()}**  \n"
+                    f"📜 {blank['fact']}"
+                )
+                if idx < total_blanks:
+                    st.write("---")
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
@@ -929,7 +1836,7 @@ def render_lineage(chapter_key):
             st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
 
-# --- REUSABLE MCQ QUIZ RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
+# --- REUSABLE MCQ QUIZ RENDERER (PROGRESS + STREAK + LORE + REVIEW SHEET) ---
 def render_quiz(chapter_key):
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
     check_unattempted = st.session_state.get(f"{chapter_key}_check_unattempted", False)
@@ -940,6 +1847,13 @@ def render_quiz(chapter_key):
         st.session_state[saved_key] = {}
 
     if not is_submitted:
+        answered_count = len(st.session_state[saved_key])
+        st.progress(answered_count / total_q, text=f"Quest Progress: {answered_count} / {total_q} answered")
+
+        streak = st.session_state.get(f"streak_{chapter_key}", 0)
+        if streak >= 2:
+            st.markdown(f"<div class='streak-pill'>🔥 {streak} Correct in a Row!</div>", unsafe_allow_html=True)
+
         score = 0
         unattempted = []
 
@@ -959,11 +1873,21 @@ def render_quiz(chapter_key):
                 )
                 if ans is not None:
                     st.session_state[saved_key][i] = ans
+                    clean_pick = ans.replace("**", "")
+                    if clean_pick == q["ans"]:
+                        new_streak = st.session_state.get(f"streak_{chapter_key}", 0) + 1
+                        st.session_state[f"streak_{chapter_key}"] = new_streak
+                        if new_streak in (3, 5, 10):
+                            st.session_state["_pending_toast"] = f"🔥 Unstoppable! {new_streak} Correct Answers in a Row!"
+                    else:
+                        st.session_state[f"streak_{chapter_key}"] = 0
+
                     st.session_state.scores[chapter_key] = sum(
                         1
                         for idx, qq in enumerate(questions[chapter_key])
                         if st.session_state[saved_key].get(idx, "").replace("**", "") == qq["ans"]
                     )
+                    check_rank_up_toast()
                     st.rerun()
                 else:
                     unattempted.append(f"Q{i + 1}")
@@ -985,6 +1909,11 @@ def render_quiz(chapter_key):
                     st.success(f"✅ Correct! **{q['ans']}**")
                 else:
                     st.error(f"❌ Well Tried, but the correct answer is **{q['ans']}**.")
+                if q.get("fact"):
+                    st.markdown(
+                        f"<div class='lore-box'><strong>📜 Historical Insight:</strong> {q['fact']}</div>",
+                        unsafe_allow_html=True,
+                    )
             st.write("")
 
         st.session_state.scores[chapter_key] = score
@@ -997,6 +1926,7 @@ def render_quiz(chapter_key):
             else:
                 st.session_state[f"{chapter_key}_check_unattempted"] = False
                 st.session_state[f"{chapter_key}_submitted"] = True
+                check_rank_up_toast()
                 st.rerun()
     else:
         score = st.session_state.scores[chapter_key]
@@ -1004,7 +1934,19 @@ def render_quiz(chapter_key):
             st.success(f"🎯 Excellent job! You scored {score}/{total_q}.")
             st.balloons()
         else:
-            st.warning(f"You scored {score}/{total_q}. Review the history and try again to improve your score!")
+            st.warning(f"You scored {score}/{total_q}. Review the history below and try again to improve your score!")
+
+        with st.expander("📖 Review Full Answer Sheet & Historical Facts", expanded=False):
+            for i, q in enumerate(questions[chapter_key]):
+                picked = st.session_state[saved_key].get(i, "").replace("**", "")
+                ok = picked == q["ans"]
+                st.markdown(
+                    f"**{q['q']}** {'✅' if ok else '❌'}  \n"
+                    f"*Your answer:* `{picked or '-'}` | *Correct answer:* **{q['ans']}**  \n"
+                    f"📜 {q.get('fact', '')}"
+                )
+                if i < total_q - 1:
+                    st.write("---")
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
@@ -1014,25 +1956,76 @@ def render_quiz(chapter_key):
             st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
 
-# --- OATH RENDERER (DESCRIPTIVE) ---
+# --- OATH RENDERER (INSPIRATION STARTERS + ROYAL PARCHMENT SCROLL + DOWNLOAD) ---
 def render_descriptive_chapter(chapter_key):
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
     q = questions[chapter_key][0]["q"]
     st.markdown(f"**{q}**")
 
     if not is_submitted:
+        st.caption("Need inspiration? Tap a spark below to start your oath, then make it your own:")
+        s1, s2, s3 = st.columns(3)
+        with s1:
+            st.button(
+                "🇮🇳 For My Country",
+                key="oath_spark_1",
+                width="stretch",
+                on_click=apply_oath_starter,
+                args=("I pledge to serve my nation with honesty, protect our environment, and stand up for what is right because ",),
+            )
+        with s2:
+            st.button(
+                "📚 For Knowledge & Growth",
+                key="oath_spark_2",
+                width="stretch",
+                on_click=apply_oath_starter,
+                args=("I pledge to stay curious every day, work hard with discipline, and use my knowledge to help others because ",),
+            )
+        with s3:
+            st.button(
+                "🤝 For Courage & Kindness",
+                key="oath_spark_3",
+                width="stretch",
+                on_click=apply_oath_starter,
+                args=("I pledge to respect my family, stay brave in tough moments, and treat every person with fairness because ",),
+            )
+
         ans = st.text_area("Write your Oath:", key=f"{chapter_key}_input", height=150, placeholder="I pledge to...")
-        if st.button("Seal the Oath", type="primary", width="stretch"):
+        if st.button("🔥 Seal the Oath", type="primary", width="stretch"):
             if len(ans.strip()) < 5:
                 st.warning("Please write a few meaningful words to seal your oath!")
             else:
                 st.session_state[f"{chapter_key}_answer"] = ans.strip()
                 st.session_state[f"{chapter_key}_submitted"] = True
+                check_rank_up_toast()
                 st.rerun()
     else:
-        st.success("✅ Your solemn oath has been recorded in the annals of history!")
-        st.info(f"**Your Oath:**\n\n_{st.session_state.get(f'{chapter_key}_answer', '')}_")
+        oath_val = st.session_state.get(f"{chapter_key}_answer", "")
+        safe_oath = html.escape(oath_val).replace("\n", "<br>")
+        safe_name = html.escape(st.session_state.player_name.upper())
+        today_str = datetime.now().strftime("%d %B %Y")
+
+        st.success("✅ Your solemn oath has been sealed in the annals of Swarajya!")
+        st.markdown(
+            f"""
+            <div class="oath-scroll-card">
+                <div class="oath-scroll-heading">🔥 Royal Scroll of Swarajya 🔥</div>
+                <div class="oath-scroll-text">&ldquo;{safe_oath}&rdquo;</div>
+                <div class="oath-scroll-sign">🛡️ Pledged by Warrior {safe_name} &bull; {today_str}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.balloons()
+
+        oath_html = build_oath_scroll_html(st.session_state.player_name, oath_val)
+        st.download_button(
+            "📜 Download Printable Oath Scroll",
+            data=oath_html,
+            file_name=f"Swarajya_Oath_{re.sub(r'[^A-Za-z0-9]+', '_', st.session_state.player_name.strip())}.html",
+            mime="text/html",
+            width="stretch",
+        )
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
@@ -1042,8 +2035,143 @@ def render_descriptive_chapter(chapter_key):
             st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
 
+# --- INTERACTIVE TIMELINE RENDERER ---
+def render_timeline_page():
+    st.markdown('<div class="level-title">🗺️ Interactive Swarajya Timeline (1630 – 1674)</div>', unsafe_allow_html=True)
+    st.markdown("**Slide across the milestones to walk through the extraordinary journey of Chhatrapati Shivaji Maharaj:**")
+
+    years = [f"{ev['year']} — {ev['icon']} {ev['title']}" for ev in TIMELINE_EVENTS]
+    selected_label = st.select_slider("Choose a milestone:", options=years, value=years[0])
+    ev = TIMELINE_EVENTS[years.index(selected_label)]
+
+    st.markdown(
+        f"""
+        <div class="timeline-card">
+            <div class="timeline-year">📅 Year {ev['year']}</div>
+            <div class="timeline-title">{ev['icon']} {ev['title']}</div>
+            <div class="timeline-place">📍 {ev['place']}</div>
+            <div class="timeline-body">{ev['summary']}</div>
+            <div class="timeline-lesson">✨ Leadership Takeaway: {ev['lesson']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    with st.expander("📜 View All Milestones at a Glance", expanded=False):
+        for item in TIMELINE_EVENTS:
+            st.markdown(f"**{item['year']} • {item['icon']} {item['title']}** (*{item['place']}*) — {item['summary']}")
+
+
+# --- ROYAL SEAL (RAJMUDRA) SECRET PAGE ---
+def render_rajmudra_page():
+    st.markdown(
+        """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.96); border: 5px solid #8a5200;">
+<div class="fun-fact-title" style="color: #7a4900;">🔱 The Royal Seal — Rajmudra 🔱</div>
+<div class="fun-fact-subtitle" style="color: #8b0000;">"A timeless Sanskrit promise of people-first leadership"</div>
+<div class="rajmudra-seal">
+  <div class="rajmudra-sanskrit">
+    प्रतिपच्चंद्रलेखेव वर्धिष्णुर्विश्ववंदिता ।<br>
+    शाहसूनोः शिवस्यैषा मुद्रा भद्राय राजते ॥
+  </div>
+</div>
+</div>""",
+        unsafe_allow_html=True,
+    )
+    st.markdown("<br>", unsafe_allow_html=True)
+    tab_en, tab_mr, tab_why = st.tabs(["🇬🇧 English Meaning", "🚩 Marathi Meaning", "💡 Why It Was Special"])
+    with tab_en:
+        st.info(
+            "**“Like the crescent moon of the first day, growing ever brighter and revered by the whole world, "
+            "this Royal Seal of Shivaji, son of Shahaji, shines solely for the welfare of the people.”**"
+        )
+    with tab_mr:
+        st.info(
+            "**“प्रतिपदेच्या चंद्रकोरीप्रमाणे सतत वाढत जाणारी आणि साऱ्या विश्वाला वंदनीय असणारी, "
+            "शहाजीपुत्र शिवाजींची ही राजमुद्रा केवळ लोककल्याणासाठीच शोभून दिसते.”**"
+        )
+    with tab_why:
+        st.success(
+            "When almost every royal court in India used Persian for official seals and decrees, "
+            "young Shivaji Maharaj's Rajmudra was inscribed in **Sanskrit**—making a bold statement of cultural pride, "
+            "independence, and duty toward the common people."
+        )
+
+
+# --- ROYAL CERTIFICATE OF VALOR PAGE ---
+def render_certificate_page():
+    stats = get_progress_stats()
+    safe_name = html.escape(st.session_state.player_name.upper())
+    today_str = datetime.now().strftime("%d %B %Y")
+
+    st.markdown('<div class="level-title">🏅 Hall of Valor — Royal Certificate</div>', unsafe_allow_html=True)
+
+    if stats["chapters_done"] < 5:
+        st.info(
+            f"You have completed **{stats['chapters_done']} of 5** quests so far! "
+            "You can download your current Warrior Certificate right now, or complete all 5 quests to unlock the **Golden Royal Seal**."
+        )
+    else:
+        st.success("🎉 Glorious Victory! You have completed every quest in Swarajya Quest and unlocked the **Golden Royal Seal**!")
+        st.balloons()
+
+    oath_val = st.session_state.get("Oath_answer", "").strip()
+    oath_preview = (
+        f'<div style="background:#fff8e6;border-left:5px solid #cc0000;border-radius:8px;padding:12px 16px;margin:16px 0;text-align:left;font-style:italic;">'
+        f'<strong style="color:#990000;font-style:normal;">🔥 Your Sealed Oath:</strong><br>&ldquo;{html.escape(oath_val)}&rdquo;</div>'
+        if oath_val
+        else ""
+    )
+
+    seal_badge = "🏆 GOLDEN ROYAL SEAL UNLOCKED" if stats["chapters_done"] == 5 else "🛡️ SWARAJYA HONOR SEAL"
+
+    st.markdown(
+        f"""
+        <div style="background: radial-gradient(circle at top, #fffdf5, #fff2cc); border: 8px double #b8860b; border-radius: 18px; padding: 30px 24px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.25); color: #2c1a0a; font-family: Georgia, serif;">
+            <div style="color: #b34700; letter-spacing: 2px; font-size: 14px; font-weight: 900; text-transform: uppercase;">🚩 Swarajya Quest • Certificate of Valor 🚩</div>
+            <div style="font-size: 34px; font-weight: 900; color: #8b0000; margin: 8px 0 4px 0;">Royal Citation of Honor</div>
+            <div style="font-size: 17px; font-style: italic; color: #5c3a16; margin-bottom: 14px;">Proudly awarded for courage, strategy, and historical mastery to</div>
+            <div style="font-size: 32px; font-weight: 900; color: #cc5200; border-bottom: 3px solid #d4af37; display: inline-block; padding: 2px 24px 6px 24px; margin-bottom: 14px;">{safe_name}</div>
+            <div style="margin-bottom: 16px;">
+                <span style="display:inline-block; background:{stats['rank_bg']}; color:{stats['rank_color']}; border:2px solid {stats['rank_color']}; border-radius:25px; padding:6px 18px; font-size:17px; font-weight:900;">
+                    {stats['rank_title']} &bull; {stats['pct']}% Mastery
+                </span>
+            </div>
+            <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 8px;">
+                👑 Lineage: {st.session_state.scores.get('Lineage', 0)}/{len(questions['Lineage'][0]['blanks'])} &nbsp;|&nbsp;
+                👑 Birth of a Lion: {st.session_state.scores.get('Early_Years', 0)}/{len(questions['Early_Years'])} &nbsp;|&nbsp;
+                🗡️ Weapons: {st.session_state.scores.get('Weapons', 0)}/{len(questions['Weapons'])} &nbsp;|&nbsp;
+                ⛰️ Torna: {st.session_state.scores.get('Torna', 0)}/{len(questions['Torna'])} &nbsp;|&nbsp;
+                🔥 Oath: {'Sealed ✅' if stats['oath_done'] else 'Pending'}
+            </div>
+            {oath_preview}
+            <div style="margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed #c99a2e; font-size: 14px; color: #555;">
+                <strong>{seal_badge}</strong> &nbsp;&bull;&nbsp; Awarded on {today_str}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    cert_html = build_certificate_html(st.session_state.player_name, stats)
+    col_dl, col_map = st.columns(2)
+    with col_dl:
+        st.download_button(
+            "📜 Download Printable Certificate (.html)",
+            data=cert_html,
+            file_name=f"Swarajya_Certificate_{re.sub(r'[^A-Za-z0-9]+', '_', st.session_state.player_name.strip())}.html",
+            mime="text/html",
+            type="primary",
+            width="stretch",
+        )
+    with col_map:
+        st.button("🗺️ Return to Level Map", on_click=navigate_to, args=("Level_Menu",), width="stretch")
+
+
 # --- PAGE ROUTING LOGIC (SINGLE-SLOT CLEAN TRANSITION) ---
 set_background("shivaji2.jpg")
+flush_pending_toast()
 page_slot = st.empty()
 
 if st.session_state.get("_last_rendered_page") != st.session_state.current_page:
@@ -1077,7 +2205,7 @@ with page_slot.container():
         st.markdown(
             """
         <div class="intro-subtitle">
-            Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
+            Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, unlock Warrior Ranks, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
         </div>
         """,
             unsafe_allow_html=True,
@@ -1091,6 +2219,7 @@ with page_slot.container():
                 if start_btn:
                     if name_input.strip():
                         st.session_state.player_name = name_input.strip()
+                        st.session_state["_last_rank_title"] = get_progress_stats()["rank_title"]
                         navigate_to("Level_Menu")
                         st.rerun()
                     else:
@@ -1100,7 +2229,7 @@ with page_slot.container():
         st.markdown(
             """
             <div class="credit-text">
-                Concept and Design by Arya Kanikdale
+                Designed and conceived by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
@@ -1153,6 +2282,21 @@ with page_slot.container():
             unsafe_allow_html=True,
         )
 
+    elif st.session_state.current_page == "Fun_Fact_Rajmudra":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_ff_rajmudra", on_click=navigate_to, args=("Level_Menu",))
+        render_rajmudra_page()
+
+    elif st.session_state.current_page == "Timeline":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_timeline", on_click=navigate_to, args=("Level_Menu",))
+        render_timeline_page()
+
+    elif st.session_state.current_page == "Certificate":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_cert", on_click=navigate_to, args=("Level_Menu",))
+        render_certificate_page()
+
     elif st.session_state.current_page == "Weapons":
         render_mobile_hud()
         st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
@@ -1187,15 +2331,41 @@ with page_slot.container():
         st.markdown(
             """
             <div class="app-footer">
-                Concept and Design by Arya Kanikdale
+                Designed and conceived by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
         )
 '''
 
+# 1. Verify Python syntax
 ast.parse(code)
-with open("Shivaji_Maharaj_Game_T0.py", "w", encoding="utf-8") as f:
+
+# 2. Save to versioned file in current working directory
+filename = "Shivaji_Maharaj_Game_T0_v3.py"
+with open(filename, "w", encoding="utf-8") as f:
     f.write(code)
 
-print("Syntax verified. Lines written:", len(code.splitlines()))
+# 3. Quick sanity verification of helper functions by compiling pure-logic checks
+ns = {}
+exec(
+    """
+import re
+def normalize_text(text):
+    cleaned = re.sub(r"[^a-z0-9\\s]", " ", text.strip().lower())
+    return re.sub(r"\\s+", " ", cleaned).strip()
+
+def matches_any_answer(user_text, accepted_list):
+    norm_user = normalize_text(user_text)
+    if not norm_user:
+        return False
+    accepted_norms = {normalize_text(ans) for ans in accepted_list}
+    return norm_user in accepted_norms
+""",
+    ns,
+)
+assert ns["matches_any_answer"]("Wagh-Nakh!", ["wagh nakh", "waghnakh"])
+assert ns["matches_any_answer"]("  Jijabai. ", ["jijabai", "jijau"])
+assert not ns["matches_any_answer"]("   ", ["jijabai"])
+
+print(f"Verified syntax & helper logic. Saved {filename} ({len(code.splitlines())} lines).")
