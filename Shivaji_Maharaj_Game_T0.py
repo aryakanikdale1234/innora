@@ -14,9 +14,35 @@ def asset_path(filename):
     return os.path.join(BASE_DIR, filename)
 
 
+@st.cache_data
+def _read_bytes_cached(filepath, mtime):
+    with open(filepath, "rb") as f:
+        return f.read()
+
+
+def load_asset_bytes(filename):
+    full_path = asset_path(filename)
+    if os.path.exists(full_path):
+        return _read_bytes_cached(full_path, os.path.getmtime(full_path))
+    return None
+
+
+@st.cache_data
+def _encode_base64_cached(filepath, mtime):
+    with open(filepath, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
+def get_asset_base64(filename):
+    full_path = asset_path(filename)
+    if os.path.exists(full_path):
+        return _encode_base64_cached(full_path, os.path.getmtime(full_path))
+    return None
+
+
 # --- BACKGROUND IMAGE & RESPONSIVE CSS FUNCTION ---
 def set_background(image_file):
-    full_path = asset_path(image_file)
+    encoded_string = get_asset_base64(image_file)
     shared_css = """
             .block-container {
                 background-color: rgba(255, 255, 255, 0.90);
@@ -173,6 +199,7 @@ def set_background(image_file):
                 height: auto;
             }
             div.stButton > button[kind="primary"],
+            div.stButton > button[data-testid="stBaseButton-primary"],
             div[data-testid="stFormSubmitButton"] > button {
                 background-color: #ff6600;
                 border-color: #ff6600;
@@ -181,23 +208,32 @@ def set_background(image_file):
                 font-size: 18px;
             }
             div.stButton > button[kind="primary"]:hover,
+            div.stButton > button[data-testid="stBaseButton-primary"]:hover,
             div[data-testid="stFormSubmitButton"] > button:hover {
                 background-color: #e65c00;
                 border-color: #e65c00;
                 color: white;
             }
-            /* Slightly lighter orange specifically for the Adventure Level action buttons */
-            div[class*="st-key-btn_"] button[kind="primary"] {
-                background-color: #ff8533;
-                border-color: #ff8533;
-                color: white;
-                font-weight: 900;
-                font-size: 17px;
+            /* Adventure Level buttons: no fill, dark orange border, black text */
+            div[class*="st-key-btn_"] button {
+                background-color: transparent !important;
+                border: 2.5px solid #cc5200 !important;
+                color: #000000 !important;
+                font-weight: 800 !important;
+                font-size: 17px !important;
             }
-            div[class*="st-key-btn_"] button[kind="primary"]:hover {
-                background-color: #ff7014;
-                border-color: #ff7014;
-                color: white;
+            div[class*="st-key-btn_"] button p,
+            div[class*="st-key-btn_"] button span {
+                color: #000000 !important;
+                font-weight: 800 !important;
+                font-size: 17px !important;
+            }
+            div[class*="st-key-btn_"] button:hover,
+            div[class*="st-key-btn_"] button:focus,
+            div[class*="st-key-btn_"] button:active {
+                background-color: rgba(204, 82, 0, 0.08) !important;
+                border-color: #a63f00 !important;
+                color: #000000 !important;
             }
             div[data-testid="stForm"] div[data-testid="InputInstructions"] {
                 display: none;
@@ -316,9 +352,7 @@ def set_background(image_file):
                 }
             }
     """
-    if os.path.exists(full_path):
-        with open(full_path, "rb") as f:
-            encoded_string = base64.b64encode(f.read()).decode()
+    if encoded_string is not None:
         st.markdown(
             f"""
             <style>
@@ -602,7 +636,7 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
     """,
         unsafe_allow_html=True,
     )
-    st.button(button_label, key=f"btn_{target_page}", type="primary", on_click=navigate_to, args=(target_page,), width="stretch")
+    st.button(button_label, key=f"btn_{target_page}", type="secondary", on_click=navigate_to, args=(target_page,), width="stretch")
     st.markdown("<br>", unsafe_allow_html=True)
 
 
@@ -673,9 +707,9 @@ def render_weapon_guess(chapter_key):
     st.markdown(f"<h3 style='color: #0066cc;'>Question {idx + 1} of {total_weapons}</h3>", unsafe_allow_html=True)
     st.markdown(f"**{q_data['label']}**")
 
-    img_path = asset_path(q_data["image_path"])
-    if os.path.exists(img_path):
-        st.image(img_path, width=300)
+    img_bytes = load_asset_bytes(q_data["image_path"])
+    if img_bytes is not None:
+        st.image(img_bytes, width=300)
     else:
         st.warning(f"⚠️ Image '{q_data['image_path']}' not found in the directory.")
 
@@ -727,10 +761,10 @@ def render_lineage(chapter_key):
         st.markdown(f"**{q_data['q']}**")
 
         image_filename = "Shivaji_Family_Tree2.png"
-        image_full_path = asset_path(image_filename)
-        if os.path.exists(image_full_path):
+        img_bytes = load_asset_bytes(image_filename)
+        if img_bytes is not None:
             st.image(
-                image_full_path,
+                img_bytes,
                 width="stretch",
                 caption="Fill in the blanks based on the tree above (tap fullscreen icon to zoom on mobile).",
             )
@@ -918,75 +952,80 @@ def render_descriptive_chapter(chapter_key):
             st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
 
-# --- PAGE ROUTING LOGIC ---
-if st.session_state.current_page == "Introduction":
-    set_background("shivaji2.jpg")
-    # Style the form container itself as the yellow box so inputs stay inside it
-    st.markdown(
-        """
-        <style>
-        div[data-testid="stForm"] {
-            background-color: #fff0b3;
-            padding: 25px;
-            border-radius: 15px;
-            border: 3px solid #e6b800;
-            box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
-        }
-        @media (max-width: 640px) {
+# --- PAGE ROUTING LOGIC (SINGLE-SLOT CLEAN TRANSITION) ---
+set_background("shivaji2.jpg")
+page_slot = st.empty()
+
+if st.session_state.get("_last_rendered_page") != st.session_state.current_page:
+    page_slot.empty()
+    st.session_state._last_rendered_page = st.session_state.current_page
+
+with page_slot.container():
+    if st.session_state.current_page == "Introduction":
+        # Style the form container itself as the yellow box so inputs stay inside it
+        st.markdown(
+            """
+            <style>
             div[data-testid="stForm"] {
-                padding: 16px !important;
+                background-color: #fff0b3;
+                padding: 25px;
+                border-radius: 15px;
+                border: 3px solid #e6b800;
+                box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
             }
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.markdown('<div class="main-title intro-title">🚩 Welcome to Swarajya Quest! 🚩</div>', unsafe_allow_html=True)
-    st.markdown(
-        """
-    <div class="intro-subtitle">
-        Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
-    </div>
-    """,
-        unsafe_allow_html=True,
-    )
-
-    _, col_center, _ = st.columns([1, 2, 1])
-    with col_center:
-        with st.form("warrior_name_form"):
-            name_input = st.text_input("✍️ Enter your Warrior Name to begin:", placeholder="e.g., Shurveer", autocomplete="off")
-            start_btn = st.form_submit_button("🚀 Start the Quest!", type="primary", width="stretch")
-            if start_btn:
-                if name_input.strip():
-                    st.session_state.player_name = name_input.strip()
-                    navigate_to("Level_Menu")
-                    st.rerun()
-                else:
-                    st.warning("Please enter a name to start the quest!")
-
-    # Bottom-left credit on the Introduction panel
-    st.markdown(
-        """
-        <div class="credit-text">
-            Brought to you by Arya
+            @media (max-width: 640px) {
+                div[data-testid="stForm"] {
+                    padding: 16px !important;
+                }
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div class="main-title intro-title">🚩 Welcome to Swarajya Quest! 🚩</div>', unsafe_allow_html=True)
+        st.markdown(
+            """
+        <div class="intro-subtitle">
+            Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
         </div>
         """,
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
 
-elif st.session_state.current_page == "Level_Menu":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    render_level_menu()
+        _, col_center, _ = st.columns([1, 2, 1])
+        with col_center:
+            with st.form("warrior_name_form"):
+                name_input = st.text_input("✍️ Enter your Warrior Name to begin:", placeholder="e.g., Shurveer", autocomplete="off")
+                start_btn = st.form_submit_button("🚀 Start the Quest!", type="primary", width="stretch")
+                if start_btn:
+                    if name_input.strip():
+                        st.session_state.player_name = name_input.strip()
+                        navigate_to("Level_Menu")
+                        st.rerun()
+                    else:
+                        st.warning("Please enter a name to start the quest!")
 
-# --- FUN FACT PAGE (TRUE WEALTH) ---
-elif st.session_state.current_page == "Fun_Fact":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_ff", on_click=navigate_to, args=("Level_Menu",))
+        # Bottom-left credit on the Introduction panel
+        st.markdown(
+            """
+            <div class="credit-text">
+                Brought to you by Arya
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    st.markdown(
-        """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.95); border: 5px solid #d4af37;">
+    elif st.session_state.current_page == "Level_Menu":
+        render_mobile_hud()
+        render_level_menu()
+
+    # --- FUN FACT PAGE (TRUE WEALTH) ---
+    elif st.session_state.current_page == "Fun_Fact":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_ff", on_click=navigate_to, args=("Level_Menu",))
+
+        st.markdown(
+            """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.95); border: 5px solid #d4af37;">
 <div class="fun-fact-title" style="color: #b8860b;">👑 The Wealth of a True King 👑</div>
 <div class="fun-fact-subtitle" style="color: #8b0000;">"Why don't we see golden thrones or luxurious palaces of Shivaji Maharaj?"</div>
 <div class="fun-fact-body">
@@ -999,17 +1038,16 @@ elif st.session_state.current_page == "Fun_Fact":
 </div>
 </div>
 </div>""",
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
 
-# --- FUN FACT PAGE (AFZAL KHAN STRATEGY) ---
-elif st.session_state.current_page == "Fun_Fact_Afzal":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_ff_afzal", on_click=navigate_to, args=("Level_Menu",))
+    # --- FUN FACT PAGE (AFZAL KHAN STRATEGY) ---
+    elif st.session_state.current_page == "Fun_Fact_Afzal":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_ff_afzal", on_click=navigate_to, args=("Level_Menu",))
 
-    st.markdown(
-        """<div class="fun-fact-card" style="background-color: rgba(255, 245, 245, 0.95); border: 5px solid #b30000;">
+        st.markdown(
+            """<div class="fun-fact-card" style="background-color: rgba(255, 245, 245, 0.95); border: 5px solid #b30000;">
 <div class="fun-fact-title" style="color: #800000;">⚔️ The Master Strategist ⚔️</div>
 <div class="fun-fact-subtitle" style="color: #cc0000;">"The Aftermath of Afzal Khan Vadh"</div>
 <div class="fun-fact-body">
@@ -1020,40 +1058,35 @@ elif st.session_state.current_page == "Fun_Fact_Afzal":
 </div>
 </div>
 </div>""",
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
 
-elif st.session_state.current_page == "Weapons":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
-    st.markdown('<div class="level-title">🗡️ Guess the Weapon</div>', unsafe_allow_html=True)
-    render_weapon_guess("Weapons")
+    elif st.session_state.current_page == "Weapons":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
+        st.markdown('<div class="level-title">🗡️ Guess the Weapon</div>', unsafe_allow_html=True)
+        render_weapon_guess("Weapons")
 
-elif st.session_state.current_page == "Lineage":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_lin", on_click=navigate_to, args=("Level_Menu",))
-    st.markdown('<div class="level-title">👑 Family of Bhosales</div>', unsafe_allow_html=True)
-    render_lineage("Lineage")
+    elif st.session_state.current_page == "Lineage":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_lin", on_click=navigate_to, args=("Level_Menu",))
+        st.markdown('<div class="level-title">👑 Family of Bhosales</div>', unsafe_allow_html=True)
+        render_lineage("Lineage")
 
-elif st.session_state.current_page == "Early_Years":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_ey", on_click=navigate_to, args=("Level_Menu",))
-    st.markdown('<div class="level-title">👑 Birth of a Lion</div>', unsafe_allow_html=True)
-    render_quiz("Early_Years")
+    elif st.session_state.current_page == "Early_Years":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_ey", on_click=navigate_to, args=("Level_Menu",))
+        st.markdown('<div class="level-title">👑 Birth of a Lion</div>', unsafe_allow_html=True)
+        render_quiz("Early_Years")
 
-elif st.session_state.current_page == "Oath":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_oath", on_click=navigate_to, args=("Level_Menu",))
-    st.markdown('<div class="level-title">🔥 Your Oath of Swarajya</div>', unsafe_allow_html=True)
-    render_descriptive_chapter("Oath")
+    elif st.session_state.current_page == "Oath":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_oath", on_click=navigate_to, args=("Level_Menu",))
+        st.markdown('<div class="level-title">🔥 Your Oath of Swarajya</div>', unsafe_allow_html=True)
+        render_descriptive_chapter("Oath")
 
-elif st.session_state.current_page == "Torna":
-    set_background("shivaji2.jpg")
-    render_mobile_hud()
-    st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
-    st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
-    render_quiz("Torna")
+    elif st.session_state.current_page == "Torna":
+        render_mobile_hud()
+        st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
+        st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
+        render_quiz("Torna")
