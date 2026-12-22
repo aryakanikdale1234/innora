@@ -386,15 +386,15 @@ def render_weapon_guess(chapter_key):
     else:
         st.warning(f"⚠️ Image '{q_data['image_path']}' not found in the directory.")
 
-    with st.form(key=f"weapon_form_{idx}", border=False):
-        col_input, col_submit = st.columns([3, 1], vertical_alignment="bottom")
+   with st.form(key=f"weapon_form_{idx}", border=False):
+        col_input, col_submit = st.columns([3, 7], vertical_alignment="bottom")
         user_guess = col_input.text_input(
             "Type your guess here:",
             key=f"guess_{idx}",
             placeholder="e.g., wagh nakh",
             autocomplete="off",
         )
-        submit_guess = col_submit.form_submit_button("Submit Guess", type="primary", width="stretch")
+        submit_guess = col_submit.form_submit_button("Submit Guess", type="primary")
 
     if submit_guess:
         cleaned_guess = user_guess.strip()
