@@ -56,6 +56,9 @@ def set_background(image_file):
                 border-color: #e65c00;
                 color: white;
             }
+            div[data-testid="stForm"] div[data-testid="InputInstructions"] {
+                display: none;
+            }
     """
     if os.path.exists(full_path):
         with open(full_path, "rb") as f:
@@ -181,15 +184,17 @@ questions = {
 
 
 # --- INITIALIZE / RESET SESSION STATE ---
-def init_or_reset_state():
+def init_or_reset_state(keep_player=False):
+    existing_player = st.session_state.get("player_name", "") if keep_player else ""
+
     prefixes = ("guess_", "ch_", "Early_Years_", "Torna_", "Oath_", "Lineage_", "Weapons_", "weapon_form_")
     for key in list(st.session_state.keys()):
         if key.startswith(prefixes) or "answer" in key or "input" in key:
             del st.session_state[key]
 
     st.session_state.scores = {"Weapons": 0, "Lineage": 0, "Early_Years": 0, "Oath": 0, "Torna": 0}
-    st.session_state.current_page = "Introduction"
-    st.session_state.player_name = ""
+    st.session_state.player_name = existing_player
+    st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
 
     for chapter in questions.keys():
@@ -237,8 +242,11 @@ def retry_chapter(chapter_key):
 
 # --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
-    if st.sidebar.button("🔄 Restart Quest", type="secondary", width="stretch"):
-        init_or_reset_state()
+    if st.sidebar.button("🔄 Restart Entire Quest", type="secondary", width="stretch"):
+        init_or_reset_state(keep_player=True)
+        st.rerun()
+    if st.sidebar.button("👤 New Player", type="secondary", width="stretch"):
+        init_or_reset_state(keep_player=False)
         st.rerun()
     st.sidebar.write("---")
 
@@ -253,7 +261,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY WINS 🌟</h2>",
+        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY TROPHIES 🌟</h2>",
         unsafe_allow_html=True,
     )
 
@@ -418,6 +426,7 @@ def render_weapon_guess(chapter_key):
         time.sleep(2)
         st.session_state.weapon_guess_index = idx + 1
         st.rerun()
+
 
 # --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
 def render_lineage(chapter_key):
