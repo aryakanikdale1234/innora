@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import base64
 import html
 import os
@@ -7,7 +8,7 @@ from datetime import datetime
 import time
 
 # Configure the page
-st.set_page_config(page_title="Swarajya Quest — Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide")
+st.set_page_config(page_title="Swarajya Quest — Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide", initial_sidebar_state="collapsed")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -422,7 +423,6 @@ TIMELINE_EVENTS = [
     },
 ]
 
-
 # --- WARRIOR RANK & PROGRESS HELPERS ---
 def get_progress_stats():
     total_lineage = len(questions["Lineage"][0]["blanks"])
@@ -474,11 +474,8 @@ def get_progress_stats():
 
 
 def check_rank_up_toast():
-    stats = get_progress_stats()
-    prev_rank = st.session_state.get("_last_rank_title")
-    if prev_rank and prev_rank != stats["rank_title"]:
-        st.session_state["_pending_toast"] = f"🎖️ Rank Up! You are now {stats['rank_title']}!"
-    st.session_state["_last_rank_title"] = stats["rank_title"]
+    # Rank (including शूर Mavla) is displayed exclusively on the Royal Certificate.
+    return
 
 
 def flush_pending_toast():
@@ -678,7 +675,7 @@ def build_certificate_html(player_name, stats):
     <div class="footer">
       <div><strong>Date Awarded:</strong><br>{today_str}</div>
       <div class="seal">{seal_label}</div>
-      <div><strong>Swarajya Quest</strong><br><em>Designed and conceived by Arya Kanikdale</em></div>
+      <div><strong>Swarajya Quest</strong><br><em>Concept and Design by Arya Kanikdale</em></div>
     </div>
   </div>
 </body>
@@ -765,7 +762,7 @@ def build_oath_scroll_html(player_name, oath_text):
     <div>Inspired by Chhatrapati Shivaji Maharaj at Raireshwar (1645)</div>
     <div class="oath-body">&ldquo;{safe_oath}&rdquo;</div>
     <div class="sig">🛡️ Pledged by Warrior {safe_name} &bull; {today_str}</div>
-    <div class="foot">Swarajya Quest • Designed and conceived by Arya Kanikdale</div>
+    <div class="foot">Swarajya Quest • Concept and Design by Arya Kanikdale</div>
   </div>
 </body>
 </html>"""
@@ -1204,6 +1201,41 @@ def set_background(image_file):
                 transform: translateY(-2px) !important;
             }
 
+            /* --- SEE YOUR SCORE BUTTON --- */
+            div[class*="st-key-score_panel_btn"] button {
+                background: linear-gradient(180deg, #ff8533 0%, #cc5200 100%) !important;
+                border: 2px solid #993d00 !important;
+                border-radius: 14px !important;
+                box-shadow: 0 4px 0 #7a2e00, 0 6px 12px rgba(153, 61, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+                transition: transform 0.14s ease, filter 0.14s ease !important;
+            }
+            div[class*="st-key-score_panel_btn"] button p,
+            div[class*="st-key-score_panel_btn"] button span {
+                color: #ffffff !important;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif !important;
+                font-weight: 900 !important;
+                font-size: 16px !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+            }
+            div[class*="st-key-score_panel_btn"] button:hover {
+                filter: brightness(1.07) !important;
+                transform: translateY(-2px) !important;
+            }
+            .landscape-note {
+                background-color: #fff8e6;
+                border: 2px dashed #cc5200;
+                border-radius: 12px;
+                padding: 10px 16px;
+                margin: 14px auto 0 auto;
+                text-align: center;
+                font-size: 15px;
+                font-weight: 800;
+                color: #7a2e00;
+            }
+            iframe[height="0"] {
+                display: none !important;
+            }
+
             /* --- ROYAL CERTIFICATE CTA BUTTON --- */
             div[class*="st-key-cert_cta"] button {
                 background: linear-gradient(180deg, #f5c542 0%, #c48800 100%) !important;
@@ -1446,7 +1478,8 @@ def init_or_reset_state(keep_player=False):
     st.session_state.player_name = existing_player
     st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
-    st.session_state["_last_rank_title"] = "🚩 शूर Mavla"
+    st.session_state.show_score_panel = False
+    st.session_state._trigger_open_sidebar = False
     st.session_state.pop("_pending_toast", None)
 
     for chapter in questions.keys():
@@ -1497,8 +1530,64 @@ def apply_oath_starter(starter_text):
     st.session_state["Oath_input"] = starter_text
 
 
-# --- LEFT SIDEBAR: PROFILE, RANK & DECORATIVE SCOREBOARD ---
-if st.session_state.player_name:
+def open_score_panel():
+    st.session_state.show_score_panel = True
+    st.session_state._trigger_open_sidebar = True
+
+
+def close_score_panel():
+    st.session_state.show_score_panel = False
+    st.session_state._trigger_open_sidebar = False
+
+
+def expand_sidebar_if_requested():
+    if st.session_state.pop("_trigger_open_sidebar", False):
+        components.html(
+            """
+            <script>
+            (function() {
+                function tryExpand(attempts) {
+                    try {
+                        var doc = window.parent.document;
+                        var sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+                        var isCollapsed = !sidebar || sidebar.getAttribute('aria-expanded') === 'false' || sidebar.getBoundingClientRect().width < 20;
+                        if (isCollapsed) {
+                            var btn =
+                                doc.querySelector('[data-testid="stExpandSidebarButton"] button') ||
+                                doc.querySelector('button[data-testid="stExpandSidebarButton"]') ||
+                                doc.querySelector('[data-testid="collapsedControl"] button') ||
+                                doc.querySelector('button[aria-label*="Open sidebar" i]') ||
+                                doc.querySelector('button[aria-label*="Expand sidebar" i]');
+                            if (btn) {
+                                btn.click();
+                                return;
+                            }
+                        } else {
+                            return;
+                        }
+                    } catch (e) {}
+                    if (attempts > 0) {
+                        setTimeout(function() { tryExpand(attempts - 1); }, 120);
+                    }
+                }
+                tryExpand(12);
+            })();
+            </script>
+            """,
+            height=0,
+        )
+
+
+def render_page_top_bar(back_key):
+    col_back, col_score, _ = st.columns([1.2, 1.5, 3.3], vertical_alignment="center")
+    with col_back:
+        st.button("🔙 Back to Map", key=back_key, on_click=navigate_to, args=("Level_Menu",), width="stretch")
+    with col_score:
+        st.button("🌟 See Your Score", key=f"score_panel_btn_{back_key}", type="secondary", on_click=open_score_panel, width="stretch")
+
+
+# --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD (OPENED VIA 'SEE YOUR SCORE') ---
+if st.session_state.player_name and st.session_state.get("show_score_panel", False):
     safe_name = html.escape(st.session_state.player_name.upper())
     stats = get_progress_stats()
 
@@ -1511,15 +1600,12 @@ if st.session_state.player_name:
     st.sidebar.write("---")
 
     st.sidebar.markdown(
-        f"""
-    <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 14px;">
-        <div style='color: #cc5200; text-align: center; font-size: 26px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</div>
-        <div style='text-align: center; color: #333; font-weight: 900; font-size: 23px; margin: 4px 0 8px 0;'>{safe_name}</div>
-        <div style='background-color: {stats["rank_bg"]}; color: {stats["rank_color"]}; border: 2px solid {stats["rank_color"]}; border-radius: 20px; padding: 4px 10px; font-size: 14px; font-weight: 900; display: inline-block;'>
-            {stats["rank_title"]}
-        </div>
-    </div>
-    """,
+        (
+            '<div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 14px;">'
+            "<div style='color: #cc5200; text-align: center; font-size: 26px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</div>"
+            f"<div style='text-align: center; color: #333; font-weight: 900; font-size: 23px; margin: 4px 0 0 0;'>{safe_name}</div>"
+            "</div>"
+        ),
         unsafe_allow_html=True,
     )
 
@@ -1538,12 +1624,12 @@ if st.session_state.player_name:
 
     def score_box(emoji, title, score, total, bg, border):
         st.sidebar.markdown(
-            f"""
-        <div style="background-color: {bg}; padding: 10px; border-radius: 10px; border: 2px solid {border}; margin-bottom: 10px;">
-            <div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">{emoji} {title}</div>
-            <div style="font-size: 19px; font-weight: 900; color: {border}; text-align: right;">{score} / {total}</div>
-        </div>
-        """,
+            (
+                f'<div style="background-color: {bg}; padding: 10px; border-radius: 10px; border: 2px solid {border}; margin-bottom: 10px;">'
+                f'<div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">{emoji} {title}</div>'
+                f'<div style="font-size: 19px; font-weight: 900; color: {border}; text-align: right;">{score} / {total}</div>'
+                "</div>"
+            ),
             unsafe_allow_html=True,
         )
 
@@ -1553,12 +1639,12 @@ if st.session_state.player_name:
 
     oath_status = "Sealed ✅" if st.session_state.get("Oath_submitted") else "-"
     st.sidebar.markdown(
-        f"""
-    <div style="background-color: #ffe6e6; padding: 10px; border-radius: 10px; border: 2px solid #cc0000; margin-bottom: 10px;">
-        <div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">🔥 Oath of Swarajya</div>
-        <div style="font-size: 19px; font-weight: 900; color: #cc0000; text-align: right;">{oath_status}</div>
-    </div>
-    """,
+        (
+            '<div style="background-color: #ffe6e6; padding: 10px; border-radius: 10px; border: 2px solid #cc0000; margin-bottom: 10px;">'
+            '<div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: 4px;">🔥 Oath of Swarajya</div>'
+            f'<div style="font-size: 19px; font-weight: 900; color: #cc0000; text-align: right;">{oath_status}</div>'
+            "</div>"
+        ),
         unsafe_allow_html=True,
     )
 
@@ -1573,6 +1659,13 @@ if st.session_state.player_name:
         args=("Certificate",),
         width="stretch",
     )
+    st.sidebar.button(
+        "✖️ Hide Score Panel",
+        key="sidebar_hide_btn",
+        type="secondary",
+        on_click=close_score_panel,
+        width="stretch",
+    )
 
 
 def render_mobile_hud():
@@ -1580,12 +1673,12 @@ def render_mobile_hud():
         safe_name = html.escape(st.session_state.player_name.upper())
         stats = get_progress_stats()
         st.markdown(
-            f"""
-            <div class="mobile-hud">
-                <div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; {stats["rank_title"]} &nbsp;|&nbsp; 🌟 {stats["earned_quiz"]}/{stats["possible_quiz"]}</div>
-                <div class="mobile-hud-tip">Tap top-left ≫ for Proud Wins, Certificate, Reclaim Swarajya &amp; New Warrior</div>
-            </div>
-            """,
+            (
+                '<div class="mobile-hud">'
+                f'<div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; 🌟 Swarajya Score: {stats["pct"]}% ({stats["earned_quiz"]}/{stats["possible_quiz"]})</div>'
+                '<div class="mobile-hud-tip">Tap "See Your Score" to open your Warrior &amp; Proud Wins panel</div>'
+                "</div>"
+            ),
             unsafe_allow_html=True,
         )
 
@@ -1596,17 +1689,15 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
     subtitle_html = f'<div class="level-card-subtitle">📅 {subtitle}</div>' if subtitle else ""
     badge_text, badge_fg, badge_bg = get_chapter_badge(target_page)
 
-    st.markdown(
-        f"""
-    <div class="level-card" style="background-color: {bg_color}; border: 4px solid {border_color};">
-        <div class="level-card-icon">{icon}</div>
-        <div class="level-card-title" style="color: {title_color};">{title}</div>
-        {subtitle_html}
-        <div class="level-card-status" style="color: {badge_fg}; background-color: {badge_bg};">{badge_text}</div>
-    </div>
-    """,
-        unsafe_allow_html=True,
+    card_html = (
+        f'<div class="level-card" style="background-color: {bg_color}; border: 4px solid {border_color};">'
+        f'<div class="level-card-icon">{icon}</div>'
+        f'<div class="level-card-title" style="color: {title_color};">{title}</div>'
+        f'{subtitle_html}'
+        f'<div class="level-card-status" style="color: {badge_fg}; background-color: {badge_bg};">{badge_text}</div>'
+        "</div>"
     )
+    st.markdown(card_html, unsafe_allow_html=True)
     st.button(button_label, key=f"btn_{target_page}", type="secondary", on_click=navigate_to, args=(target_page,), width="stretch")
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -1616,18 +1707,26 @@ def render_level_menu():
     stats = get_progress_stats()
     st.markdown('<div class="main-title">📜 Choose Your Adventure Level!</div>', unsafe_allow_html=True)
 
-    st.markdown(
-        f"""
-        <div class="quest-banner">
-            <div>
-                <div class="quest-banner-rank" style="color: {stats['rank_color']};">{stats['rank_title']}</div>
-                <div class="quest-banner-sub">{stats['rank_desc']} &bull; Chapters Completed: {stats['chapters_done']} / 5</div>
-            </div>
-            <div class="quest-banner-score">🌟 Swarajya Score: {stats['pct']}% ({stats['earned_quiz']} / {stats['possible_quiz']} pts)</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    banner_col1, banner_col2 = st.columns([1.2, 2.8], vertical_alignment="center")
+    with banner_col1:
+        st.button(
+            "🌟 See Your Score",
+            key="score_panel_btn_menu",
+            type="secondary",
+            on_click=open_score_panel,
+            width="stretch",
+        )
+    with banner_col2:
+        st.markdown(
+            (
+                '<div class="quest-banner" style="margin-bottom: 0;">'
+                f'<div class="quest-banner-sub">🚩 Chapters Completed: <strong>{stats["chapters_done"]} / 5</strong></div>'
+                f'<div class="quest-banner-score">🌟 Swarajya Score: {stats["pct"]}% ({stats["earned_quiz"]} / {stats["possible_quiz"]} pts)</div>'
+                "</div>"
+            ),
+            unsafe_allow_html=True,
+        )
+    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -2195,33 +2294,27 @@ def render_certificate_page():
 
     seal_badge = "🏆 GOLDEN ROYAL SEAL UNLOCKED" if stats["chapters_done"] == 5 else "🛡️ SWARAJYA HONOR SEAL"
 
-    st.markdown(
-        f"""
-        <div style="background: radial-gradient(circle at top, #fffdf5, #fff2cc); border: 8px double #b8860b; border-radius: 18px; padding: 30px 24px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.25); color: #2c1a0a; font-family: Georgia, serif;">
-            <div style="color: #b34700; letter-spacing: 2px; font-size: 14px; font-weight: 900; text-transform: uppercase;">🚩 Swarajya Quest • Certificate of Valor 🚩</div>
-            <div style="font-size: 34px; font-weight: 900; color: #8b0000; margin: 8px 0 4px 0;">Royal Citation of Honor</div>
-            <div style="font-size: 17px; font-style: italic; color: #5c3a16; margin-bottom: 14px;">Proudly awarded for courage, strategy, and historical mastery to</div>
-            <div style="font-size: 32px; font-weight: 900; color: #cc5200; border-bottom: 3px solid #d4af37; display: inline-block; padding: 2px 24px 6px 24px; margin-bottom: 14px;">{safe_name}</div>
-            <div style="margin-bottom: 16px;">
-                <span style="display:inline-block; background:{stats['rank_bg']}; color:{stats['rank_color']}; border:2px solid {stats['rank_color']}; border-radius:25px; padding:6px 18px; font-size:17px; font-weight:900;">
-                    {stats['rank_title']} &bull; Swarajya Score: {stats['pct']}%
-                </span>
-            </div>
-            <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 8px;">
-                👑 Lineage: {st.session_state.scores.get('Lineage', 0)}/{len(questions['Lineage'][0]['blanks'])} &nbsp;|&nbsp;
-                👑 Birth of a Lion: {st.session_state.scores.get('Early_Years', 0)}/{len(questions['Early_Years'])} &nbsp;|&nbsp;
-                🗡️ Weapons: {st.session_state.scores.get('Weapons', 0)}/{len(questions['Weapons'])} &nbsp;|&nbsp;
-                ⛰️ Torna: {st.session_state.scores.get('Torna', 0)}/{len(questions['Torna'])} &nbsp;|&nbsp;
-                🔥 Oath: {'Sealed ✅' if stats['oath_done'] else 'Pending'}
-            </div>
-            {oath_preview}
-            <div style="margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed #c99a2e; font-size: 14px; color: #555;">
-                <strong>{seal_badge}</strong> &nbsp;&bull;&nbsp; Awarded on {today_str}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    cert_card_html = (
+        '<div style="background: radial-gradient(circle at top, #fffdf5, #fff2cc); border: 8px double #b8860b; border-radius: 18px; padding: 30px 24px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.25); color: #2c1a0a; font-family: Georgia, serif;">'
+        '<div style="color: #b34700; letter-spacing: 2px; font-size: 14px; font-weight: 900; text-transform: uppercase;">🚩 Swarajya Quest • Certificate of Valor 🚩</div>'
+        '<div style="font-size: 34px; font-weight: 900; color: #8b0000; margin: 8px 0 4px 0;">Royal Citation of Honor</div>'
+        '<div style="font-size: 17px; font-style: italic; color: #5c3a16; margin-bottom: 14px;">Proudly awarded for courage, strategy, and historical mastery to</div>'
+        f'<div style="font-size: 32px; font-weight: 900; color: #cc5200; border-bottom: 3px solid #d4af37; display: inline-block; padding: 2px 24px 6px 24px; margin-bottom: 14px;">{safe_name}</div>'
+        '<div style="margin-bottom: 16px;">'
+        f'<span style="display:inline-block; background:{stats["rank_bg"]}; color:{stats["rank_color"]}; border:2px solid {stats["rank_color"]}; border-radius:25px; padding:6px 18px; font-size:17px; font-weight:900;">{stats["rank_title"]} &bull; Swarajya Score: {stats["pct"]}%</span>'
+        "</div>"
+        '<div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 8px;">'
+        f'👑 Lineage: {st.session_state.scores.get("Lineage", 0)}/{len(questions["Lineage"][0]["blanks"])} &nbsp;|&nbsp; '
+        f'👑 Birth of a Lion: {st.session_state.scores.get("Early_Years", 0)}/{len(questions["Early_Years"])} &nbsp;|&nbsp; '
+        f'🗡️ Weapons: {st.session_state.scores.get("Weapons", 0)}/{len(questions["Weapons"])} &nbsp;|&nbsp; '
+        f'⛰️ Torna: {st.session_state.scores.get("Torna", 0)}/{len(questions["Torna"])} &nbsp;|&nbsp; '
+        f'🔥 Oath: {"Sealed ✅" if stats["oath_done"] else "Pending"}'
+        "</div>"
+        f"{oath_preview}"
+        f'<div style="margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed #c99a2e; font-size: 14px; color: #555;"><strong>{seal_badge}</strong> &nbsp;&bull;&nbsp; Awarded on {today_str}</div>'
+        "</div>"
     )
+    st.markdown(cert_card_html, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     cert_html = build_certificate_html(st.session_state.player_name, stats)
@@ -2242,6 +2335,7 @@ def render_certificate_page():
 # --- PAGE ROUTING LOGIC (SINGLE-SLOT CLEAN TRANSITION) ---
 set_background("shivaji2.jpg")
 flush_pending_toast()
+expand_sidebar_if_requested()
 page_slot = st.empty()
 
 if st.session_state.get("_last_rendered_page") != st.session_state.current_page:
@@ -2275,7 +2369,7 @@ with page_slot.container():
         st.markdown(
             """
         <div class="intro-subtitle">
-            Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, unlock Warrior Ranks, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
+            Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, earn your Royal Certificate, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
         </div>
         """,
             unsafe_allow_html=True,
@@ -2289,17 +2383,20 @@ with page_slot.container():
                 if start_btn:
                     if name_input.strip():
                         st.session_state.player_name = name_input.strip()
-                        st.session_state["_last_rank_title"] = get_progress_stats()["rank_title"]
                         navigate_to("Level_Menu")
                         st.rerun()
                     else:
                         st.warning("Please enter a name to start the quest!")
+            st.markdown(
+                '<div class="landscape-note">📱 Note: Please use <strong>Landscape Mode</strong> on mobile devices for the best experience.</div>',
+                unsafe_allow_html=True,
+            )
 
         # Bottom-left credit on the Introduction panel
         st.markdown(
             """
             <div class="credit-text">
-                Designed and conceived by Arya Kanikdale
+                Concept and Design by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
@@ -2313,7 +2410,7 @@ with page_slot.container():
     # --- FUN FACT PAGE (TRUE WEALTH) ---
     elif st.session_state.current_page == "Fun_Fact":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_ff", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_ff")
 
         st.markdown(
             """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.95); border: 5px solid #d4af37;">
@@ -2335,7 +2432,7 @@ with page_slot.container():
     # --- FUN FACT PAGE (AFZAL KHAN STRATEGY) ---
     elif st.session_state.current_page == "Fun_Fact_Afzal":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_ff_afzal", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_ff_afzal")
 
         st.markdown(
             """<div class="fun-fact-card" style="background-color: rgba(255, 245, 245, 0.95); border: 5px solid #b30000;">
@@ -2354,46 +2451,46 @@ with page_slot.container():
 
     elif st.session_state.current_page == "Fun_Fact_Rajmudra":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_ff_rajmudra", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_ff_rajmudra")
         render_rajmudra_page()
 
     elif st.session_state.current_page == "Timeline":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_timeline", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_timeline")
         render_timeline_page()
 
     elif st.session_state.current_page == "Certificate":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_cert", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_cert")
         render_certificate_page()
 
     elif st.session_state.current_page == "Weapons":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_wep")
         st.markdown('<div class="level-title">🗡️ Guess the Weapon</div>', unsafe_allow_html=True)
         render_weapon_guess("Weapons")
 
     elif st.session_state.current_page == "Lineage":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_lin", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_lin")
         st.markdown('<div class="level-title">👑 Family of Bhosales</div>', unsafe_allow_html=True)
         render_lineage("Lineage")
 
     elif st.session_state.current_page == "Early_Years":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_ey", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_ey")
         st.markdown('<div class="level-title">👑 Birth of a Lion</div>', unsafe_allow_html=True)
         render_quiz("Early_Years")
 
     elif st.session_state.current_page == "Oath":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_oath", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_oath")
         st.markdown('<div class="level-title">🔥 Your Oath of Swarajya</div>', unsafe_allow_html=True)
         render_descriptive_chapter("Oath")
 
     elif st.session_state.current_page == "Torna":
         render_mobile_hud()
-        st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
+        render_page_top_bar("back_torna")
         st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
         render_quiz("Torna")
 
@@ -2401,8 +2498,9 @@ with page_slot.container():
         st.markdown(
             """
             <div class="app-footer">
-                Designed and conceived by Arya Kanikdale
+                Concept and Design by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
         )
+```[cite: 5]
