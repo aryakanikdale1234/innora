@@ -253,7 +253,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY TROPHIES 🌟</h2>",
+        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY WINS 🌟</h2>",
         unsafe_allow_html=True,
     )
 
