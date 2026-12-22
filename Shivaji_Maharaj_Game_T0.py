@@ -6,9 +6,42 @@ import time
 # Configure the page
 st.set_page_config(page_title="Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide")
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def asset_path(filename):
+    return os.path.join(BASE_DIR, filename)
+
+
 # --- BACKGROUND IMAGE FUNCTION ---
 def set_background(image_file):
-    orange_btn_css = """
+    full_path = asset_path(image_file)
+    shared_css = """
+            .block-container {
+                background-color: rgba(255, 255, 255, 0.90);
+                padding: 1.5rem;
+                border-radius: 15px;
+                box-shadow: 0px 0px 20px rgba(0,0,0,0.8);
+                margin-top: 1rem;
+                max-width: 95%;
+            }
+            .main-title {
+                font-size: 36px;
+                color: #ff6600;
+                font-weight: 900;
+                text-align: center;
+                margin-bottom: 20px;
+                text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+                font-family: 'Comic Sans MS', cursive, sans-serif;
+            }
+            .level-title {
+                font-size: 28px;
+                color: #ff6600;
+                font-weight: bold;
+                text-align: left;
+                margin-left: -1rem;
+                margin-bottom: 15px;
+            }
             div.stButton > button[kind="primary"],
             div[data-testid="stFormSubmitButton"] > button {
                 background-color: #ff6600;
@@ -24,52 +57,34 @@ def set_background(image_file):
                 color: white;
             }
     """
-    if os.path.exists(image_file):
-        with open(image_file, "rb") as f:
+    if os.path.exists(full_path):
+        with open(full_path, "rb") as f:
             encoded_string = base64.b64encode(f.read()).decode()
         st.markdown(
             f"""
             <style>
             .stApp {{
                 background-image: url(data:image/jpeg;base64,{encoded_string});
-                background-size: cover; 
-                background-position: center; 
+                background-size: cover;
+                background-position: center;
                 background-repeat: no-repeat;
                 background-attachment: fixed;
-                background-color: #000000; 
+                background-color: #000000;
             }}
-            .block-container {{
-                background-color: rgba(255, 255, 255, 0.90); 
-                padding: 1.5rem;
-                border-radius: 15px;
-                box-shadow: 0px 0px 20px rgba(0,0,0,0.8);
-                margin-top: 1rem;
-                max-width: 95%;
-            }}
-            .main-title {{ font-size: 36px; color: #ff6600; font-weight: 900; text-align: center; margin-bottom: 20px; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); font-family: 'Comic Sans MS', cursive, sans-serif; }}
-            .level-title {{ font-size: 28px; color: #ff6600; font-weight: bold; text-align: left; margin-left: -1rem; margin-bottom: 15px; }}
-            {orange_btn_css}
+            {shared_css}
             </style>
             """,
-            unsafe_allow_html=True
+            unsafe_allow_html=True,
         )
     else:
         st.markdown(
             f"""
             <style>
             .stApp {{ background-color: #000000; }}
-            .block-container {{
-                background-color: rgba(255, 255, 255, 0.9);
-                padding: 1.5rem;
-                border-radius: 15px;
-                margin-top: 1rem;
-                max-width: 95%;
-            }}
-            .main-title {{ font-size: 36px; color: #ff6600; font-weight: 900; text-align: center; margin-bottom: 20px; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); font-family: 'Comic Sans MS', cursive, sans-serif; }}
-            {orange_btn_css}
+            {shared_css}
             </style>
             """,
-            unsafe_allow_html=True
+            unsafe_allow_html=True,
         )
         st.warning(f"Background image '{image_file}' not found in the directory.")
 
@@ -79,40 +94,40 @@ questions = {
     "Weapons": [
         {
             "id": "wagh_nakh",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\wagh_nakh.png", 
+            "image_path": "wagh_nakh.png",
             "answers": ["wagh nakh", "wagh-nakh", "tiger claws", "waghnakh"],
-            "label": "Can you identify this iconic weapon used for close-quarters combat?"
+            "label": "Can you identify this iconic weapon used for close-quarters combat?",
         },
         {
             "id": "khanjir",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\khanjir.png", 
+            "image_path": "khanjir.png",
             "answers": ["khanjir", "khanjar", "dagger", "curved dagger"],
-            "label": "What kind of sharp, curved weapon is this?"
+            "label": "What kind of sharp, curved weapon is this?",
         },
         {
             "id": "dandpatta",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\dandpatta.png", 
-            "answers": ["dandpatta", "danda patta", "patta", "gauntlet sword", "sword", "guantlet"],
-            "label": "Identify this unique long-bladed weapon featuring a gauntlet handle."
+            "image_path": "dandpatta.png",
+            "answers": ["dandpatta", "danda patta", "patta", "gauntlet sword", "sword", "gauntlet", "guantlet"],
+            "label": "Identify this unique long-bladed weapon featuring a gauntlet handle.",
         },
         {
             "id": "bichwa",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\bichwa.png", 
+            "image_path": "bichwa.png",
             "answers": ["bichwa", "bichhwa", "scorpion's sting", "bichua", "dagger"],
-            "label": "This dagger is designed to mimic a certain venomous creature. What is it called?"
+            "label": "This dagger is designed to mimic a certain venomous creature. What is it called?",
         },
         {
             "id": "firangi",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\firangi.png", 
+            "image_path": "firangi.png",
             "answers": ["firangi", "phirangi", "straight sword", "sword"],
-            "label": "This is a straight, often imported-blade sword. Name it."
+            "label": "This is a straight, often imported-blade sword. Name it.",
         },
         {
             "id": "katara",
-            "image_path": r"C:\Software\Tushar\Technology\create\Shivaji_App\katara.png", 
+            "image_path": "katara.png",
             "answers": ["katara", "katar", "punch dagger", "kattari", "dagger"],
-            "label": "Identify this distinct type of push dagger, known for its H-shaped handle."
-        }
+            "label": "Identify this distinct type of push dagger, known for its H-shaped handle.",
+        },
     ],
     "Lineage": [
         {
@@ -121,10 +136,18 @@ questions = {
             "blanks": [
                 {"id": "mother", "label": "1. Labeled 'MOTHER'", "ans": ["jijabai", "jijau", "jijamata", "jija bai", "rajmata jijabai"]},
                 {"id": "brother", "label": "2. Labeled 'BROTHER'", "ans": ["sambhaji bhosale", "sambhaji", "sambhaji shahaji", "sambhajiraje", "sambhaji raje"]},
-                {"id": "wife3", "label": "3. Labeled 'ANOTHER WIFE'", "ans": ["putalabai", "putala bai", "putalaraje", "kashibai", "saguna bai", "gunavanta bai", "sakvar bai"]},
+                {
+                    "id": "wife3",
+                    "label": "3. Labeled 'ANOTHER WIFE'",
+                    "ans": [
+                        "putalabai", "putala bai", "putalaraje", "kashibai",
+                        "saguna bai", "sagunabai", "gunavanta bai", "gunavantabai",
+                        "sakvar bai", "sakvarbai",
+                    ],
+                },
                 {"id": "elder_son", "label": "4. Labeled 'ELDER SON'", "ans": ["sambhaji maharaj", "sambhaji", "chhatrapati sambhaji", "sambhajiraje", "sambhaji raje"]},
-                {"id": "grandson", "label": "5. Labeled 'SON OF ELDER SON'", "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "shahuraje", "shahu raje"]}
-            ]
+                {"id": "grandson", "label": "5. Labeled 'SON OF ELDER SON'", "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "shahuraje", "shahu raje"]},
+            ],
         }
     ],
     "Early_Years": [
@@ -137,7 +160,7 @@ questions = {
         {"q": "7. What was the name of the palace built in Pune for Rajmata Jijabai and young Shivaji Maharaj to reside in?", "options": ["Shaniwar Wada", "Lal Mahal", "Vishrambaug Wada", "Bhide Wada"], "ans": "Lal Mahal"},
         {"q": "8. Before settling in the Pune jagir, where did young Shivaji and Rajmata Jijabai stay for a few years with Shahaji Raje?", "options": ["Agra", "Bijapur", "Bangalore (Bengaluru)", "Golconda"], "ans": "Bangalore (Bengaluru)"},
         {"q": "9. What symbolic act did young Shivaji and Rajmata Jijabai perform to restore prosperity and confidence in the people of Pune, which had been previously devastated by enemy forces?", "options": ["Built a new defensive wall around the city", "Distributed gold coins to every farming family", "Plowed the barren land with a golden plough", "Planted 1,000 banyan trees across the jagir"], "ans": "Plowed the barren land with a golden plough"},
-        {"q": "10. What language was chosen for young Shivaji Maharaj’s Royal Seal (Rajmudra), setting his administration apart from the Persian-dominated courts of the time?", "options": ["Persian", "Sanskrit", "Marathi", "Urdu"], "ans": "Sanskrit"}
+        {"q": "10. What language was chosen for young Shivaji Maharaj’s Royal Seal (Rajmudra), setting his administration apart from the Persian-dominated courts of the time?", "options": ["Persian", "Sanskrit", "Marathi", "Urdu"], "ans": "Sanskrit"},
     ],
     "Oath": [
         {"q": "Shivaji Maharaj pledged his life to establish Hindavi Swarajya at Raireshwar. If you were to take a similar lifelong oath today—whether for your country, your education, or your family—what would it be, and why?", "type": "descriptive"}
@@ -152,144 +175,192 @@ questions = {
         {"q": "7. What was found at Torna during fortifications?", "options": ["Ancient scriptures", "Secret weapons", "Immense treasure", "A new spring"], "ans": "Immense treasure"},
         {"q": "8. Who helped Shivaji Maharaj in the capture of Torna?", "options": ["Tanhaji Malusare", "Baji Prabhu Deshpande", "Yesaji Kank", "All of the above"], "ans": "All of the above"},
         {"q": "9. Which nearby fort did Shivaji build using the wealth found at Torna?", "options": ["Raigad", "Sinhagad", "Rajgad", "Purandar"], "ans": "Rajgad"},
-        {"q": "10. Torna fort is located near which prominent peak?", "options": ["Kalsubai", "Raigad", "Pratapgad", "Junnar"], "ans": "Junnar"}
-    ]
+        {"q": "10. Torna fort is located near which prominent peak?", "options": ["Kalsubai", "Raigad", "Pratapgad", "Junnar"], "ans": "Junnar"},
+    ],
 }
+
 
 # --- INITIALIZE / RESET SESSION STATE ---
 def init_or_reset_state():
+    prefixes = ("guess_", "ch_", "Early_Years_", "Torna_", "Oath_", "Lineage_", "Weapons_", "weapon_form_")
+    for key in list(st.session_state.keys()):
+        if key.startswith(prefixes) or "answer" in key or "input" in key:
+            del st.session_state[key]
+
     st.session_state.scores = {"Weapons": 0, "Lineage": 0, "Early_Years": 0, "Oath": 0, "Torna": 0}
     st.session_state.current_page = "Introduction"
     st.session_state.player_name = ""
-    st.session_state.weapon_guess_index = 0 
+    st.session_state.weapon_guess_index = 0
 
     for chapter in questions.keys():
         st.session_state[f"{chapter}_submitted"] = False
         st.session_state[f"{chapter}_check_unattempted"] = False
-    
-    for key in list(st.session_state.keys()):
-        if (key.startswith("guess_") or key.startswith("ch_") or key.startswith("Early_Years_") or key.startswith("Torna_") or "answer" in key or "input" in key or key.endswith("_user_answers")):
-            del st.session_state[key]
+
 
 # Ensure global safeguards exist
-if 'initialized' not in st.session_state or 'current_page' not in st.session_state:
+if "initialized" not in st.session_state or "current_page" not in st.session_state:
     init_or_reset_state()
     st.session_state.initialized = True
 
-if 'weapon_guess_index' not in st.session_state:
+if "weapon_guess_index" not in st.session_state:
     st.session_state.weapon_guess_index = 0
+
 
 # --- CALLBACK FUNCTIONS ---
 def navigate_to(page_name):
-    if page_name != "Weapons":
-        st.session_state.weapon_guess_index = 0
     st.session_state.current_page = page_name
+
 
 def retry_chapter(chapter_key):
     st.session_state.scores[chapter_key] = 0
     st.session_state[f"{chapter_key}_submitted"] = False
     st.session_state[f"{chapter_key}_check_unattempted"] = False
-    if f"{chapter_key}_user_answers" in st.session_state:
-        del st.session_state[f"{chapter_key}_user_answers"]
+    st.session_state.pop(f"{chapter_key}_user_answers", None)
+    st.session_state.pop(f"{chapter_key}_saved_answers", None)
 
     if chapter_key == "Weapons":
         st.session_state.weapon_guess_index = 0
         for i in range(len(questions[chapter_key])):
-            if f"guess_{i}" in st.session_state:
-                del st.session_state[f"guess_{i}"]
+            st.session_state.pop(f"guess_{i}", None)
     elif chapter_key == "Lineage":
         for blank in questions["Lineage"][0]["blanks"]:
-            if f"ch_{blank['id']}" in st.session_state:
-                del st.session_state[f"ch_{blank['id']}"]
+            st.session_state.pop(f"ch_{blank['id']}", None)
+            st.session_state.pop(f"ch_{blank['id']}_locked", None)
+    elif chapter_key == "Oath":
+        st.session_state.pop(f"{chapter_key}_input", None)
+        st.session_state.pop(f"{chapter_key}_answer", None)
     else:
-        for i in range(10): 
-            if f"{chapter_key}_{i}" in st.session_state:
-                del st.session_state[f"{chapter_key}_{i}"]
+        for i in range(len(questions.get(chapter_key, []))):
+            st.session_state.pop(f"{chapter_key}_{i}", None)
+            st.session_state.pop(f"{chapter_key}_{i}_locked", None)
+
 
 # --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
-    if st.sidebar.button("🔄 Restart Entire Quest", type="secondary", use_container_width=True):
+    if st.sidebar.button("🔄 Restart Entire Quest", type="secondary", width="stretch"):
         init_or_reset_state()
         st.rerun()
     st.sidebar.write("---")
-    
-    st.sidebar.markdown(f"""
+
+    st.sidebar.markdown(
+        f"""
     <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 20px;">
         <h1 style='color: #cc5200; text-align: center; font-size: 32px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</h1>
         <h2 style='text-align: center; color: #333; font-weight: 900; font-size: 26px; margin: 5px 0 0 0;'>{st.session_state.player_name.upper()}</h2>
     </div>
-    """, unsafe_allow_html=True)
-    
-    st.sidebar.markdown("<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY TROPHIES 🌟</h2>", unsafe_allow_html=True)
-    
+    """,
+        unsafe_allow_html=True,
+    )
+
+    st.sidebar.markdown(
+        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY TROPHIES 🌟</h2>",
+        unsafe_allow_html=True,
+    )
+
+    total_lineage = len(questions["Lineage"][0]["blanks"])
+    total_early_years = len(questions["Early_Years"])
     total_weapons = len(questions["Weapons"])
-    
+    total_torna = len(questions["Torna"])
+
     def score_box(emoji, title, score, total, bg, border):
-        st.sidebar.markdown(f"""
+        st.sidebar.markdown(
+            f"""
         <div style="background-color: {bg}; padding: 10px; border-radius: 10px; border: 2px solid {border}; margin-bottom: 10px;">
             <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">{emoji} {title}</div>
             <div style="font-size: 20px; font-weight: 900; color: {border}; text-align: right;">{score} / {total}</div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
-    score_box("👑", "Family of Bhosales", st.session_state.scores.get('Lineage', 0), "5", "#fff0b3", "#e6b800")
-    score_box("👑", "Birth of a Lion", st.session_state.scores.get('Early_Years', 0), "10", "#e6f2ff", "#0066cc")
-    score_box("🗡️", "Guess the Weapon", st.session_state.scores.get('Weapons', 0), str(total_weapons), "#e6ffe6", "#009933")
-    
-    oath_status = "Done ✅" if st.session_state.get('Oath_submitted') else "-"
-    st.sidebar.markdown(f"""
+    score_box("👑", "Family of Bhosales", st.session_state.scores.get("Lineage", 0), total_lineage, "#fff0b3", "#e6b800")
+    score_box("👑", "Birth of a Lion", st.session_state.scores.get("Early_Years", 0), total_early_years, "#e6f2ff", "#0066cc")
+    score_box("🗡️", "Guess the Weapon", st.session_state.scores.get("Weapons", 0), total_weapons, "#e6ffe6", "#009933")
+
+    oath_status = "Done ✅" if st.session_state.get("Oath_submitted") else "-"
+    st.sidebar.markdown(
+        f"""
     <div style="background-color: #ffe6e6; padding: 10px; border-radius: 10px; border: 2px solid #cc0000; margin-bottom: 10px;">
         <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 5px;">🔥 Oath of Swarajya</div>
         <div style="font-size: 20px; font-weight: 900; color: #cc0000; text-align: right;">{oath_status}</div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
-    score_box("⛰️", "Capture of Torna", st.session_state.scores.get('Torna', 0), "10", "#f2e6ff", "#6600cc")
+    score_box("⛰️", "Capture of Torna", st.session_state.scores.get("Torna", 0), total_torna, "#f2e6ff", "#6600cc")
+
 
 # --- HELPER TO RENDER COMPACT LEVEL CARDS ---
 def render_level_card(title, subtitle, icon, bg_color, border_color, target_page):
-    subtitle_html = f'<h4 style="color: #222; margin: 5px 0 0 0; font-size: 22px; font-weight: 900; background-color: rgba(255,255,255,0.6); padding: 2px 10px; border-radius: 10px; display: inline-block;">📅 {subtitle}</h4>' if subtitle else ""
-    
-    st.markdown(f"""
+    subtitle_html = (
+        f'<h4 style="color: #222; margin: 5px 0 0 0; font-size: 22px; font-weight: 900; background-color: rgba(255,255,255,0.6); padding: 2px 10px; border-radius: 10px; display: inline-block;">📅 {subtitle}</h4>'
+        if subtitle
+        else ""
+    )
+
+    st.markdown(
+        f"""
     <div style="background-color: {bg_color}; padding: 15px; border-radius: 15px; text-align: center; border: 4px solid {border_color}; box-shadow: 3px 4px 10px rgba(0,0,0,0.15); margin-bottom: 10px; height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
         <div style="font-size: 45px; margin-bottom: 5px; line-height: 1;">{icon}</div>
         <h2 style="color: {border_color}; margin: 5px 0; font-weight: 800; font-size: 18px; font-family: 'Comic Sans MS', cursive, sans-serif; line-height: 1.2;">{title}</h2>
         {subtitle_html}
     </div>
-    """, unsafe_allow_html=True)
-    st.button("PLAY", key=f"btn_{target_page}", type="primary", on_click=navigate_to, args=(target_page,), use_container_width=True)
+    """,
+        unsafe_allow_html=True,
+    )
+    st.button("PLAY", key=f"btn_{target_page}", type="primary", on_click=navigate_to, args=(target_page,), width="stretch")
     st.markdown("<br>", unsafe_allow_html=True)
+
 
 # --- LEVEL MENU RENDERER ---
 def render_level_menu():
     st.markdown('<div class="main-title">📜 Choose Your Adventure Level!</div>', unsafe_allow_html=True)
-    
+
     col1, col2, col3 = st.columns(3)
-    with col1: render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#e6b800", "Lineage")
-    with col2: render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons")
-    with col3: render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna")
-    
+    with col1:
+        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#e6b800", "Lineage")
+    with col2:
+        render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons")
+    with col3:
+        render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna")
+
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-    
+
     _, col4, col5, _ = st.columns([1, 2, 2, 1])
-    with col4: render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years")
-    with col5: render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath")
-    
+    with col4:
+        render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years")
+    with col5:
+        render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath")
+
     # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
     st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
-    st.markdown("<h3 style='color: #ff6600; text-align: center; font-family: \"Comic Sans MS\", cursive, sans-serif; font-weight: bold;'>✨ Secrets of Swarajya ✨</h3>", unsafe_allow_html=True)
-    
-    ff_empty1, ff1, ff2, ff_empty2 = st.columns([1, 2, 2, 1])
+    st.markdown(
+        "<h3 style='color: #ff6600; text-align: center; font-family: \"Comic Sans MS\", cursive, sans-serif; font-weight: bold;'>✨ Secrets of Swarajya ✨</h3>",
+        unsafe_allow_html=True,
+    )
+
+    _, ff1, ff2, _ = st.columns([1, 2, 2, 1])
     with ff1:
-        st.button("⭐ True Wealth", use_container_width=True, type="secondary", on_click=navigate_to, args=("Fun_Fact",))
+        st.button("⭐ True Wealth", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact",))
     with ff2:
-        st.button("⭐ Afzal Khan Strategy", use_container_width=True, type="secondary", on_click=navigate_to, args=("Fun_Fact_Afzal",))
+        st.button("⭐ Afzal Khan Strategy", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact_Afzal",))
 
 
 # --- WEAPONS LEVEL RENDERER ---
 def render_weapon_guess(chapter_key):
     total_weapons = len(questions[chapter_key])
-    
+    saved_key = f"{chapter_key}_saved_answers"
+    if saved_key not in st.session_state:
+        st.session_state[saved_key] = {}
+
+    # Skip past any weapons already answered (prevents double-scoring on navigation or double-clicks)
+    while (
+        st.session_state.weapon_guess_index < total_weapons
+        and st.session_state.weapon_guess_index in st.session_state[saved_key]
+    ):
+        st.session_state.weapon_guess_index += 1
+
     if st.session_state.weapon_guess_index >= total_weapons:
         st.session_state[f"{chapter_key}_submitted"] = True
         score = st.session_state.scores[chapter_key]
@@ -299,47 +370,55 @@ def render_weapon_guess(chapter_key):
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("🔄 Try Guessing Again", use_container_width=True):
-                retry_chapter(chapter_key)
-                st.rerun()
+            st.button("🔄 Try Guessing Again", on_click=retry_chapter, args=(chapter_key,), width="stretch")
         with col2:
-            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), use_container_width=True)
+            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
         return
 
-    q_data = questions[chapter_key][st.session_state.weapon_guess_index]
-    st.markdown(f"<h3 style='color: #0066cc;'>Question {st.session_state.weapon_guess_index + 1} of {total_weapons}</h3>", unsafe_allow_html=True)
+    idx = st.session_state.weapon_guess_index
+    q_data = questions[chapter_key][idx]
+    st.markdown(f"<h3 style='color: #0066cc;'>Question {idx + 1} of {total_weapons}</h3>", unsafe_allow_html=True)
     st.markdown(f"**{q_data['label']}**")
-    
-    if os.path.exists(q_data['image_path']):
-        st.image(q_data['image_path'], use_container_width=False, width=300)
-    else:
-        st.warning(f"⚠️ Image not found at {q_data['image_path']}. Please ensure the image is in the correct directory.")
 
-    col_input, col_submit = st.columns([3, 1])
-    guess_key = f"guess_{st.session_state.weapon_guess_index}"
-    
-    user_guess = col_input.text_input("Type your guess here:", key=guess_key, placeholder="e.g., wagh nakh", autocomplete="off")
-    submit_guess = col_submit.button("Submit Guess", type="primary", key=f"submit_btn_{st.session_state.weapon_guess_index}")
+    img_path = asset_path(q_data["image_path"])
+    if os.path.exists(img_path):
+        st.image(img_path, width=300)
+    else:
+        st.warning(f"⚠️ Image '{q_data['image_path']}' not found in the directory.")
+
+    with st.form(key=f"weapon_form_{idx}", border=False):
+        col_input, col_submit = st.columns([3, 1], vertical_alignment="bottom")
+        user_guess = col_input.text_input(
+            "Type your guess here:",
+            key=f"guess_{idx}",
+            placeholder="e.g., wagh nakh",
+            autocomplete="off",
+        )
+        submit_guess = col_submit.form_submit_button("Submit Guess", type="primary", width="stretch")
 
     if submit_guess:
-        if not user_guess.strip():
+        cleaned_guess = user_guess.strip()
+        if not cleaned_guess:
             st.warning("Please enter a guess.")
             return
 
-        if f"{chapter_key}_user_answers" not in st.session_state:
-            st.session_state[f"{chapter_key}_user_answers"] = []
-        st.session_state[f"{chapter_key}_user_answers"].append(user_guess.strip())
+        st.session_state[saved_key][idx] = cleaned_guess
+        st.session_state.scores[chapter_key] = sum(
+            1
+            for q_idx, guess in st.session_state[saved_key].items()
+            if guess.lower() in questions[chapter_key][q_idx]["answers"]
+        )
 
-        normalized_guess = user_guess.strip().lower()
-        if normalized_guess in q_data['answers']:
-            st.session_state.scores[chapter_key] += 1
+        normalized_guess = cleaned_guess.lower()
+        if normalized_guess in q_data["answers"]:
             st.success(f"✅ Correct! It is indeed a **{normalized_guess.title()}**.")
         else:
             st.error(f"❌ Well Tried, but the correct answer is **{q_data['answers'][0].title()}**.")
 
         time.sleep(2)
-        st.session_state.weapon_guess_index += 1
+        st.session_state.weapon_guess_index = idx + 1
         st.rerun()
+
 
 # --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
 def render_lineage(chapter_key):
@@ -347,15 +426,20 @@ def render_lineage(chapter_key):
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
     check_unattempted = st.session_state.get(f"{chapter_key}_check_unattempted", False)
 
+    saved_key = f"{chapter_key}_saved_answers"
+    if saved_key not in st.session_state:
+        st.session_state[saved_key] = {}
+
     if not is_submitted:
         st.markdown(f"**{q_data['q']}**")
-        
+
         image_filename = "Shivaji_Family_Tree2.png"
-        if os.path.exists(image_filename):
-            st.image(image_filename, use_container_width=True, caption="Fill in the blanks based on the tree above.")
+        image_full_path = asset_path(image_filename)
+        if os.path.exists(image_full_path):
+            st.image(image_full_path, width="stretch", caption="Fill in the blanks based on the tree above.")
         else:
             st.warning(f"⚠️ '{image_filename}' not found in the directory.")
-        
+
         st.write("---")
 
         score = 0
@@ -364,28 +448,43 @@ def render_lineage(chapter_key):
         for idx, blank in enumerate(q_data["blanks"], start=1):
             blank_id = blank["id"]
             state_key = f"ch_{blank_id}"
-            user_val = st.text_input(
-                blank["label"],
-                key=state_key,
-                placeholder="Type your answer and press Enter",
-                autocomplete="off",
-                disabled=bool(st.session_state.get(state_key, "").strip())
-            )
+            saved_val = st.session_state[saved_key].get(blank_id)
 
-            if user_val.strip():
-                if user_val.strip().lower() in blank["ans"]:
+            if saved_val is None:
+                user_val = st.text_input(
+                    blank["label"],
+                    key=state_key,
+                    placeholder="Type your answer and press Enter",
+                    autocomplete="off",
+                )
+                if user_val.strip():
+                    st.session_state[saved_key][blank_id] = user_val.strip()
+                    st.session_state.scores[chapter_key] = sum(
+                        1
+                        for b in q_data["blanks"]
+                        if st.session_state[saved_key].get(b["id"], "").lower() in b["ans"]
+                    )
+                    st.rerun()
+                else:
+                    unattempted.append(f"#{idx}")
+                    if check_unattempted:
+                        st.warning("⚠️ Not Attempted")
+            else:
+                st.text_input(
+                    blank["label"],
+                    value=saved_val,
+                    key=f"{state_key}_locked",
+                    disabled=True,
+                )
+                if saved_val.lower() in blank["ans"]:
                     score += 1
-                    st.success(f"✅ Correct! ({user_val.strip()})")
+                    st.success(f"✅ Correct! ({saved_val})")
                 else:
                     st.error(f"❌ Well Tried, but the correct answer is **{blank['ans'][0].title()}**.")
-            else:
-                unattempted.append(f"#{idx}")
-                if check_unattempted:
-                    st.warning("⚠️ Not Attempted")
 
         st.session_state.scores[chapter_key] = score
 
-        if st.button("Submit Answers", type="primary", use_container_width=True):
+        if st.button("Submit Answers", type="primary", width="stretch"):
             if unattempted:
                 st.session_state[f"{chapter_key}_check_unattempted"] = True
                 st.warning(f"⚠️ Please attempt all blanks before submitting! Not attempted: {', '.join(unattempted)}")
@@ -400,13 +499,14 @@ def render_lineage(chapter_key):
         st.info("Verified Answers: Mother (Jijabai), Brother (Sambhaji), Wife (Putalabai/Sakvarbai), Elder Son (Sambhaji), Grandson (Shahu)")
         if score >= 4:
             st.balloons()
-        
+
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            st.button("🔄 Try Again", on_click=retry_chapter, args=(chapter_key,), use_container_width=True)
+            st.button("🔄 Try Again", on_click=retry_chapter, args=(chapter_key,), width="stretch")
         with col2:
-            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), use_container_width=True)
+            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
+
 
 # --- REUSABLE MCQ QUIZ RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
 def render_quiz(chapter_key):
@@ -414,42 +514,61 @@ def render_quiz(chapter_key):
     check_unattempted = st.session_state.get(f"{chapter_key}_check_unattempted", False)
     total_q = len(questions[chapter_key])
 
+    saved_key = f"{chapter_key}_saved_answers"
+    if saved_key not in st.session_state:
+        st.session_state[saved_key] = {}
+
     if not is_submitted:
         score = 0
         unattempted = []
 
         for i, q in enumerate(questions[chapter_key]):
             st.markdown(f"**{q['q']}**")
-            bold_options = [f"**{opt}**" for opt in q['options']]
+            bold_options = [f"**{opt}**" for opt in q["options"]]
             state_key = f"{chapter_key}_{i}"
-            already_answered = st.session_state.get(state_key) is not None
+            saved_ans = st.session_state[saved_key].get(i)
 
-            ans = st.radio(
-                f"Options for Q{i+1}",
-                bold_options,
-                key=state_key,
-                index=None,
-                label_visibility="collapsed",
-                disabled=already_answered
-            )
-
-            if ans is not None:
-                clean_ans = ans.replace("**", "")
-                if clean_ans == q['ans']:
+            if saved_ans is None:
+                ans = st.radio(
+                    f"Options for Q{i + 1}",
+                    bold_options,
+                    key=state_key,
+                    index=None,
+                    label_visibility="collapsed",
+                )
+                if ans is not None:
+                    st.session_state[saved_key][i] = ans
+                    st.session_state.scores[chapter_key] = sum(
+                        1
+                        for idx, qq in enumerate(questions[chapter_key])
+                        if st.session_state[saved_key].get(idx, "").replace("**", "") == qq["ans"]
+                    )
+                    st.rerun()
+                else:
+                    unattempted.append(f"Q{i + 1}")
+                    if check_unattempted:
+                        st.warning("⚠️ Not Attempted")
+            else:
+                locked_index = bold_options.index(saved_ans) if saved_ans in bold_options else None
+                st.radio(
+                    f"Options for Q{i + 1}",
+                    bold_options,
+                    key=f"{state_key}_locked",
+                    index=locked_index,
+                    label_visibility="collapsed",
+                    disabled=True,
+                )
+                clean_ans = saved_ans.replace("**", "")
+                if clean_ans == q["ans"]:
                     score += 1
                     st.success(f"✅ Correct! **{q['ans']}**")
                 else:
                     st.error(f"❌ Well Tried, but the correct answer is **{q['ans']}**.")
-            else:
-                unattempted.append(f"Q{i+1}")
-                if check_unattempted:
-                    st.warning("⚠️ Not Attempted")
             st.write("")
 
-        # Update live score in sidebar
         st.session_state.scores[chapter_key] = score
 
-        if st.button("Submit Answers", type="primary", use_container_width=True):
+        if st.button("Submit Answers", type="primary", width="stretch"):
             if unattempted:
                 st.session_state[f"{chapter_key}_check_unattempted"] = True
                 st.warning(f"⚠️ Please answer all questions before submitting! Not attempted: {', '.join(unattempted)}")
@@ -469,19 +588,20 @@ def render_quiz(chapter_key):
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            st.button("🔄 Retake Quiz", on_click=retry_chapter, args=(chapter_key,), use_container_width=True)
+            st.button("🔄 Retake Quiz", on_click=retry_chapter, args=(chapter_key,), width="stretch")
         with col2:
-            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), use_container_width=True)
+            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
+
 
 # --- OATH RENDERER (DESCRIPTIVE) ---
 def render_descriptive_chapter(chapter_key):
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
     q = questions[chapter_key][0]["q"]
     st.markdown(f"**{q}**")
-    
+
     if not is_submitted:
         ans = st.text_area("Write your Oath:", key=f"{chapter_key}_input", height=150, placeholder="I pledge to...")
-        if st.button("Seal the Oath", type="primary", use_container_width=True):
+        if st.button("Seal the Oath", type="primary", width="stretch"):
             if len(ans.strip()) < 5:
                 st.warning("Please write a few meaningful words to seal your oath!")
             else:
@@ -492,13 +612,13 @@ def render_descriptive_chapter(chapter_key):
         st.success("✅ Your solemn oath has been recorded in the annals of history!")
         st.info(f"**Your Oath:**\n\n_{st.session_state.get(f'{chapter_key}_answer', '')}_")
         st.balloons()
-        
+
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            st.button("🔄 Re-write Oath", on_click=retry_chapter, args=(chapter_key,), use_container_width=True)
+            st.button("🔄 Re-write Oath", on_click=retry_chapter, args=(chapter_key,), width="stretch")
         with col2:
-            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), use_container_width=True)
+            st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
 
 # --- PAGE ROUTING LOGIC ---
@@ -517,20 +637,23 @@ if st.session_state.current_page == "Introduction":
         }
         </style>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
     st.markdown('<div class="main-title" style="font-size: 50px;">🚩 Welcome to Swarajya Quest! 🚩</div>', unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(
+        """
     <div style="font-size: 22px; text-align: center; margin-bottom: 30px; font-weight: bold; color: #333;">
         Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span style="color: #ff6600; font-size: 28px;">Chhatrapati Shivaji Maharaj</span>
     </div>
-    """, unsafe_allow_html=True)
-    
+    """,
+        unsafe_allow_html=True,
+    )
+
     _, col_center, _ = st.columns([1, 2, 1])
     with col_center:
         with st.form("warrior_name_form"):
             name_input = st.text_input("✍️ Enter your Warrior Name to begin:", placeholder="e.g., Shurveer", autocomplete="off")
-            start_btn = st.form_submit_button("🚀 Start the Quest!", type="primary", use_container_width=True)
+            start_btn = st.form_submit_button("🚀 Start the Quest!", type="primary", width="stretch")
             if start_btn:
                 if name_input.strip():
                     st.session_state.player_name = name_input.strip()
@@ -546,7 +669,7 @@ if st.session_state.current_page == "Introduction":
             Brought to you by Arya
         </div>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
 elif st.session_state.current_page == "Level_Menu":
@@ -557,7 +680,7 @@ elif st.session_state.current_page == "Level_Menu":
 elif st.session_state.current_page == "Fun_Fact":
     set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_ff", on_click=navigate_to, args=("Level_Menu",))
-    
+
     st.markdown(
         """<div style="background-color: rgba(255, 250, 240, 0.95); padding: 60px; border-radius: 20px; border: 5px solid #d4af37; box-shadow: 0px 10px 30px rgba(0,0,0,0.5); margin-top: 15px;">
 <h1 style="color: #b8860b; font-family: 'Georgia', serif; font-size: 44px; text-align: center; margin-bottom: 5px; font-weight: 900;">👑 The Wealth of a True King 👑</h1>
@@ -571,15 +694,15 @@ elif st.session_state.current_page == "Fun_Fact":
 <p style="text-align: center; font-size: 28px; color: #8b0000; margin: 0; font-weight: 900; font-style: italic;">"For Shivaji Maharaj, the greatness of a king was not measured by wealth or luxury. He believed that a ruler's true success came from the safety, prosperity, and happiness of his people."</p>
 </div>
 </div>
-</div>""", 
-        unsafe_allow_html=True
+</div>""",
+        unsafe_allow_html=True,
     )
 
 # --- FUN FACT PAGE (AFZAL KHAN STRATEGY) ---
 elif st.session_state.current_page == "Fun_Fact_Afzal":
     set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_ff_afzal", on_click=navigate_to, args=("Level_Menu",))
-    
+
     st.markdown(
         """<div style="background-color: rgba(255, 245, 245, 0.95); padding: 60px; border-radius: 20px; border: 5px solid #b30000; box-shadow: 0px 10px 30px rgba(0,0,0,0.5); margin-top: 15px;">
 <h1 style="color: #800000; font-family: 'Georgia', serif; font-size: 44px; text-align: center; margin-bottom: 5px; font-weight: 900;">⚔️ The Master Strategist ⚔️</h1>
@@ -591,12 +714,12 @@ elif st.session_state.current_page == "Fun_Fact_Afzal":
 <p style="text-align: center; font-size: 28px; color: #800000; margin: 0; font-weight: 900; font-style: italic;">"Isn't this inspiring? True leaders focus on the next victory, not just the last one."</p>
 </div>
 </div>
-</div>""", 
-        unsafe_allow_html=True
+</div>""",
+        unsafe_allow_html=True,
     )
 
 elif st.session_state.current_page == "Weapons":
-    set_background("shivaji2.jpg")  
+    set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">🗡️ Guess the Weapon</div>', unsafe_allow_html=True)
     render_weapon_guess("Weapons")
@@ -608,19 +731,19 @@ elif st.session_state.current_page == "Lineage":
     render_lineage("Lineage")
 
 elif st.session_state.current_page == "Early_Years":
-    set_background("shivaji2.jpg")  
+    set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_ey", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">👑 Birth of a Lion</div>', unsafe_allow_html=True)
     render_quiz("Early_Years")
 
 elif st.session_state.current_page == "Oath":
-    set_background("shivaji2.jpg")  
+    set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_oath", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">🔥 Your Oath of Swarajya</div>', unsafe_allow_html=True)
     render_descriptive_chapter("Oath")
 
 elif st.session_state.current_page == "Torna":
-    set_background("shivaji2.jpg")  
+    set_background("shivaji2.jpg")
     st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
     render_quiz("Torna")
