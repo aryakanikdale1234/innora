@@ -186,6 +186,19 @@ def set_background(image_file):
                 border-color: #e65c00;
                 color: white;
             }
+            /* Slightly lighter orange specifically for the Adventure Level action buttons */
+            div[class*="st-key-btn_"] button[kind="primary"] {
+                background-color: #ff8533;
+                border-color: #ff8533;
+                color: white;
+                font-weight: 900;
+                font-size: 17px;
+            }
+            div[class*="st-key-btn_"] button[kind="primary"]:hover {
+                background-color: #ff7014;
+                border-color: #ff7014;
+                color: white;
+            }
             div[data-testid="stForm"] div[data-testid="InputInstructions"] {
                 display: none;
             }
@@ -506,7 +519,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY TROPHIES 🌟</div>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY PROUD WINS 🌟</div>",
         unsafe_allow_html=True,
     )
 
@@ -563,7 +576,7 @@ def render_mobile_hud():
             f"""
             <div class="mobile-hud">
                 <div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; 🌟 Score: {earned} / {possible}</div>
-                <div class="mobile-hud-tip">Tap top-left ≫ for Trophies, Reclaim Swarajya &amp; New Warrior</div>
+                <div class="mobile-hud-tip">Tap top-left ≫ for Proud Wins, Reclaim Swarajya &amp; New Warrior</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -571,7 +584,7 @@ def render_mobile_hud():
 
 
 # --- HELPER TO RENDER COMPACT LEVEL CARDS ---
-def render_level_card(title, subtitle, icon, bg_color, border_color, target_page, text_color=None):
+def render_level_card(title, subtitle, icon, bg_color, border_color, target_page, button_label="PLAY", text_color=None):
     title_color = text_color or border_color
     subtitle_html = (
         f'<div class="level-card-subtitle">📅 {subtitle}</div>'
@@ -589,7 +602,7 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
     """,
         unsafe_allow_html=True,
     )
-    st.button("PLAY", key=f"btn_{target_page}", type="primary", on_click=navigate_to, args=(target_page,), width="stretch")
+    st.button(button_label, key=f"btn_{target_page}", type="primary", on_click=navigate_to, args=(target_page,), width="stretch")
     st.markdown("<br>", unsafe_allow_html=True)
 
 
@@ -599,19 +612,19 @@ def render_level_menu():
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage")
+        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage", "Discover")
     with col2:
-        render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons")
+        render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons", "Sharpen your strategy")
     with col3:
-        render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna")
+        render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna", "March to Win")
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     _, col4, col5, _ = st.columns([1, 2, 2, 1])
     with col4:
-        render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years")
+        render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years", "Be Curious")
     with col5:
-        render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath")
+        render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath", "It's all yours")
 
     # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
     st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
