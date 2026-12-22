@@ -518,7 +518,12 @@ def build_certificate_html(player_name, stats):
         </div>
         """
 
-    seal_label = "GOLDEN ROYAL SEAL" if stats["chapters_done"] == 5 else "SWARAJYA HONOR SEAL"
+    rajmudra_b64 = get_asset_base64("Rajmudra2.png")
+    if rajmudra_b64 is not None:
+        seal_html = f'<div class="seal-img-wrap"><img src="data:image/png;base64,{rajmudra_b64}" alt="Rajmudra Royal Seal" class="seal-img" /></div>'
+    else:
+        seal_label = "GOLDEN ROYAL SEAL" if stats["chapters_done"] == 5 else "SWARAJYA HONOR SEAL"
+        seal_html = f'<div class="seal">{seal_label}</div>'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -649,6 +654,17 @@ def build_certificate_html(player_name, stats):
     box-sizing: border-box;
     text-align: center;
   }}
+  .seal-img-wrap {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .seal-img {{
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgba(139, 69, 0, 0.35));
+  }}
   @media print {{
     body {{ background: #fff; padding: 0; }}
     .print-btn {{ display: none; }}
@@ -674,7 +690,7 @@ def build_certificate_html(player_name, stats):
     {oath_block}
     <div class="footer">
       <div><strong>Date Awarded:</strong><br>{today_str}</div>
-      <div class="seal">{seal_label}</div>
+      {seal_html}
       <div><strong>Swarajya Quest</strong><br><em>Concept and Design by Arya Kanikdale</em></div>
     </div>
   </div>
@@ -860,6 +876,29 @@ def set_background(image_file):
                 border: 2px solid #ff9933;
                 border-radius: 20px;
                 padding: 5px 14px;
+            }
+            .warrior-name-banner {
+                background: linear-gradient(90deg, #ffeedc 0%, #fff6ea 50%, #ffeedc 100%);
+                border: 2.5px solid #ff9933;
+                border-radius: 14px;
+                padding: 10px 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 3px 10px rgba(204, 82, 0, 0.14);
+            }
+            .warrior-name-label {
+                font-size: 18px;
+                font-weight: 900;
+                color: #cc5200;
+                letter-spacing: 0.5px;
+            }
+            .warrior-name-value {
+                font-size: 22px;
+                font-weight: 900;
+                color: #2c1a0a;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
             }
             .level-card {
                 box-sizing: border-box;
@@ -1325,6 +1364,15 @@ def set_background(image_file):
                 .quest-banner-score {
                     font-size: 14px !important;
                 }
+                .warrior-name-banner {
+                    padding: 8px 12px !important;
+                }
+                .warrior-name-label {
+                    font-size: 15px !important;
+                }
+                .warrior-name-value {
+                    font-size: 18px !important;
+                }
                 .level-card {
                     min-height: 135px !important;
                     padding: 12px 10px !important;
@@ -1707,6 +1755,7 @@ def render_level_menu():
     stats = get_progress_stats()
     st.markdown('<div class="main-title">📜 Choose Your Adventure Level!</div>', unsafe_allow_html=True)
 
+    safe_warrior_name = html.escape(st.session_state.player_name.upper())
     banner_col1, banner_col2 = st.columns([1.2, 2.8], vertical_alignment="center")
     with banner_col1:
         st.button(
@@ -1719,9 +1768,9 @@ def render_level_menu():
     with banner_col2:
         st.markdown(
             (
-                '<div class="quest-banner" style="margin-bottom: 0;">'
-                f'<div class="quest-banner-sub">🚩 Chapters Completed: <strong>{stats["chapters_done"]} / 5</strong></div>'
-                f'<div class="quest-banner-score">🌟 Swarajya Score: {stats["pct"]}% ({stats["earned_quiz"]} / {stats["possible_quiz"]} pts)</div>'
+                '<div class="warrior-name-banner">'
+                '<span class="warrior-name-label">🛡️ WARRIOR:</span>'
+                f'<span class="warrior-name-value">{safe_warrior_name}</span>'
                 "</div>"
             ),
             unsafe_allow_html=True,
@@ -2278,10 +2327,10 @@ def render_certificate_page():
     if stats["chapters_done"] < 5:
         st.info(
             f"You have completed **{stats['chapters_done']} of 5** quests so far! "
-            "You can download your current Warrior Certificate right now, or complete all 5 quests to unlock the **Golden Royal Seal**."
+            "You can download your current Warrior Certificate right now, or complete all 5 quests for full Swarajya honor."
         )
     else:
-        st.success("🎉 Glorious Victory! You have completed every quest in Swarajya Quest and unlocked the **Golden Royal Seal**!")
+        st.success("🎉 Glorious Victory! You have completed every quest in Swarajya Quest and earned the **Royal Rajmudra Certificate**!")
         st.balloons()
 
     oath_val = st.session_state.get("Oath_answer", "").strip()
@@ -2292,7 +2341,16 @@ def render_certificate_page():
         else ""
     )
 
-    seal_badge = "🏆 GOLDEN ROYAL SEAL UNLOCKED" if stats["chapters_done"] == 5 else "🛡️ SWARAJYA HONOR SEAL"
+    rajmudra_b64 = get_asset_base64("Rajmudra2.png")
+    if rajmudra_b64 is not None:
+        preview_seal_html = (
+            f'<img src="data:image/png;base64,{rajmudra_b64}" alt="Rajmudra Royal Seal" '
+            'style="width: 105px; height: 105px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(139, 69, 0, 0.35));" />'
+        )
+    else:
+        st.warning("⚠️ 'Rajmudra2.png' not found in the repository directory. Showing fallback seal.")
+        seal_badge = "🏆 GOLDEN ROYAL SEAL" if stats["chapters_done"] == 5 else "🛡️ SWARAJYA HONOR SEAL"
+        preview_seal_html = f'<strong style="color:#8b0000;">{seal_badge}</strong>'
 
     cert_card_html = (
         '<div style="background: radial-gradient(circle at top, #fffdf5, #fff2cc); border: 8px double #b8860b; border-radius: 18px; padding: 30px 24px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.25); color: #2c1a0a; font-family: Georgia, serif;">'
@@ -2311,7 +2369,11 @@ def render_certificate_page():
         f'🔥 Oath: {"Sealed ✅" if stats["oath_done"] else "Pending"}'
         "</div>"
         f"{oath_preview}"
-        f'<div style="margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed #c99a2e; font-size: 14px; color: #555;"><strong>{seal_badge}</strong> &nbsp;&bull;&nbsp; Awarded on {today_str}</div>'
+        '<div style="margin-top: 20px; padding-top: 14px; border-top: 1.5px dashed #c99a2e; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; color: #555;">'
+        f'<div style="text-align: left;"><strong>Date Awarded:</strong><br>{today_str}</div>'
+        f'<div style="display: flex; align-items: center; justify-content: center;">{preview_seal_html}</div>'
+        '<div style="text-align: right;"><strong>Swarajya Quest</strong><br><em>Concept and Design by Arya Kanikdale</em></div>'
+        "</div>"
         "</div>"
     )
     st.markdown(cert_card_html, unsafe_allow_html=True)
@@ -2503,4 +2565,3 @@ with page_slot.container():
             """,
             unsafe_allow_html=True,
         )
-
