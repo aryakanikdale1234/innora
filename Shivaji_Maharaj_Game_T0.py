@@ -66,44 +66,54 @@ def set_background(image_file):
                 margin-bottom: 15px;
             }
             .level-card {
-                padding: 15px;
+                box-sizing: border-box;
+                padding: 14px 12px;
                 border-radius: 15px;
                 text-align: center;
                 box-shadow: 3px 4px 10px rgba(0,0,0,0.15);
                 margin-bottom: 10px;
-                height: 180px;
+                min-height: 175px;
+                height: auto;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
                 align-items: center;
+                gap: 6px;
+                overflow: hidden;
             }
             .level-card-icon {
-                font-size: 45px;
-                margin-bottom: 5px;
+                font-size: 40px;
                 line-height: 1;
+                margin: 0;
             }
             .level-card-title {
-                margin: 5px 0;
+                margin: 2px 0 0 0;
+                padding: 0;
                 font-weight: 800;
                 font-size: 18px;
                 font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
-                line-height: 1.2;
+                line-height: 1.25;
             }
             .level-card-subtitle {
                 color: #222;
-                margin: 5px 0 0 0;
-                font-size: 22px;
-                font-weight: 900;
-                background-color: rgba(255,255,255,0.6);
-                padding: 2px 10px;
+                margin: 2px 0 0 0;
+                font-size: 15px;
+                font-weight: 800;
+                line-height: 1.3;
+                background-color: rgba(255,255,255,0.68);
+                padding: 4px 12px;
                 border-radius: 10px;
                 display: inline-block;
+                max-width: 100%;
+                box-sizing: border-box;
             }
             .secrets-heading {
                 color: #ff6600;
                 text-align: center;
                 font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
                 font-weight: bold;
+                font-size: 24px;
+                margin: 0 0 16px 0;
             }
             .fun-fact-card {
                 padding: 60px;
@@ -115,15 +125,18 @@ def set_background(image_file):
                 font-family: 'Georgia', serif;
                 font-size: 44px;
                 text-align: center;
-                margin-bottom: 5px;
+                margin-bottom: 8px;
                 font-weight: 900;
+                line-height: 1.2;
             }
             .fun-fact-subtitle {
                 font-family: 'Arial', sans-serif;
                 font-style: italic;
                 text-align: center;
-                margin-bottom: 40px;
+                margin-bottom: 36px;
                 font-size: 28px;
+                font-weight: 700;
+                line-height: 1.3;
             }
             .fun-fact-body {
                 font-size: 26px;
@@ -217,18 +230,22 @@ def set_background(image_file):
                     margin-bottom: 10px !important;
                 }
                 .level-card {
-                    height: auto !important;
-                    min-height: 130px !important;
-                    padding: 12px !important;
+                    min-height: 125px !important;
+                    padding: 12px 10px !important;
+                    gap: 4px !important;
                 }
                 .level-card-icon {
-                    font-size: 34px !important;
+                    font-size: 32px !important;
                 }
                 .level-card-title {
-                    font-size: 17px !important;
+                    font-size: 16px !important;
                 }
                 .level-card-subtitle {
-                    font-size: 15px !important;
+                    font-size: 13px !important;
+                    padding: 3px 10px !important;
+                }
+                .secrets-heading {
+                    font-size: 20px !important;
                 }
                 .fun-fact-card {
                     padding: 18px 14px !important;
@@ -481,15 +498,15 @@ if st.session_state.player_name:
     st.sidebar.markdown(
         f"""
     <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 20px;">
-        <h1 style='color: #cc5200; text-align: center; font-size: 32px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</h1>
-        <h2 style='text-align: center; color: #333; font-weight: 900; font-size: 26px; margin: 5px 0 0 0;'>{safe_name}</h2>
+        <div style='color: #cc5200; text-align: center; font-size: 28px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</div>
+        <div style='text-align: center; color: #333; font-weight: 900; font-size: 24px; margin: 5px 0 0 0;'>{safe_name}</div>
     </div>
     """,
         unsafe_allow_html=True,
     )
 
     st.sidebar.markdown(
-        "<h2 style='color: #0066cc; text-align: center; font-weight: 900; font-size: 24px; background-color: #e6f2ff; border-radius: 10px; padding: 5px;'>🌟 MY TROPHIES 🌟</h2>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY TROPHIES 🌟</div>",
         unsafe_allow_html=True,
     )
 
@@ -554,9 +571,10 @@ def render_mobile_hud():
 
 
 # --- HELPER TO RENDER COMPACT LEVEL CARDS ---
-def render_level_card(title, subtitle, icon, bg_color, border_color, target_page):
+def render_level_card(title, subtitle, icon, bg_color, border_color, target_page, text_color=None):
+    title_color = text_color or border_color
     subtitle_html = (
-        f'<h4 class="level-card-subtitle">📅 {subtitle}</h4>'
+        f'<div class="level-card-subtitle">📅 {subtitle}</div>'
         if subtitle
         else ""
     )
@@ -565,7 +583,7 @@ def render_level_card(title, subtitle, icon, bg_color, border_color, target_page
         f"""
     <div class="level-card" style="background-color: {bg_color}; border: 4px solid {border_color};">
         <div class="level-card-icon">{icon}</div>
-        <h2 class="level-card-title" style="color: {border_color};">{title}</h2>
+        <div class="level-card-title" style="color: {title_color};">{title}</div>
         {subtitle_html}
     </div>
     """,
@@ -582,7 +600,6 @@ def render_level_menu():
     col1, col2, col3 = st.columns(3)
     with col1:
         render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage")
-        
     with col2:
         render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons")
     with col3:
@@ -599,7 +616,7 @@ def render_level_menu():
     # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
     st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
     st.markdown(
-        "<h3 class='secrets-heading'>✨ Secrets of Swarajya ✨</h3>",
+        "<div class='secrets-heading'>✨ Secrets of Swarajya ✨</div>",
         unsafe_allow_html=True,
     )
 
@@ -957,8 +974,8 @@ elif st.session_state.current_page == "Fun_Fact":
 
     st.markdown(
         """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.95); border: 5px solid #d4af37;">
-<h1 class="fun-fact-title" style="color: #b8860b;">👑 The Wealth of a True King 👑</h1>
-<h3 class="fun-fact-subtitle" style="color: #8b0000;">"Why don't we see golden thrones or luxurious palaces of Shivaji Maharaj?"</h3>
+<div class="fun-fact-title" style="color: #b8860b;">👑 The Wealth of a True King 👑</div>
+<div class="fun-fact-subtitle" style="color: #8b0000;">"Why don't we see golden thrones or luxurious palaces of Shivaji Maharaj?"</div>
 <div class="fun-fact-body">
 <p><span class="fun-fact-dropcap" style="color: #d4af37;">S</span>hivaji Maharaj used the kingdom's money very differently from many other rulers of his time. While some kings spent large amounts of wealth on luxurious palaces, gold thrones, expensive jewellery, and personal comfort, Shivaji Maharaj believed that the treasury belonged to the people.</p>
 <p>Whenever Swarajya gained wealth or captured an enemy's treasure, Maharaj did not use it for himself. Instead, he spent the money to help the public. He provided grains and seeds to farmers, built irrigation systems, and gave support to people during droughts and difficult times.</p>
@@ -980,8 +997,8 @@ elif st.session_state.current_page == "Fun_Fact_Afzal":
 
     st.markdown(
         """<div class="fun-fact-card" style="background-color: rgba(255, 245, 245, 0.95); border: 5px solid #b30000;">
-<h1 class="fun-fact-title" style="color: #800000;">⚔️ The Master Strategist ⚔️</h1>
-<h3 class="fun-fact-subtitle" style="color: #cc0000;">"The Aftermath of Afzal Khan Vadh"</h3>
+<div class="fun-fact-title" style="color: #800000;">⚔️ The Master Strategist ⚔️</div>
+<div class="fun-fact-subtitle" style="color: #cc0000;">"The Aftermath of Afzal Khan Vadh"</div>
 <div class="fun-fact-body">
 <p><span class="fun-fact-dropcap" style="color: #b30000;">W</span>hen Shivaji Maharaj killed Afzal Khan, he didn't waste time in celebrating its joy.</p>
 <p>Instead, steady post-planning was already done, and till the people could get out of the shock, he captured many forts and expanded his Swaraj!</p>
