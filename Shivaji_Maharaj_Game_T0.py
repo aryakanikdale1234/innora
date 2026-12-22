@@ -892,7 +892,7 @@ def render_lineage(chapter_key):
 
         st.session_state.scores[chapter_key] = score
 
-        if st.button("Submit Answers", type="primary", width="stretch"):
+        if st.button("Move to New Adventure", type="primary", width="stretch"):
             if unattempted:
                 st.session_state[f"{chapter_key}_check_unattempted"] = True
                 st.warning(f"⚠️ Please attempt all blanks before submitting! Not attempted: {', '.join(unattempted)}")
