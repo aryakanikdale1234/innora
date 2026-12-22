@@ -242,7 +242,7 @@ def retry_chapter(chapter_key):
 
 # --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
-    if st.sidebar.button("🔄 Restart-Quest", type="secondary", width="stretch"):
+    if st.sidebar.button("🔄 Reclaim-Swarajya", type="secondary", width="stretch"):
         init_or_reset_state(keep_player=True)
         st.rerun()
     if st.sidebar.button("👤 New Warrior", type="secondary", width="stretch"):
