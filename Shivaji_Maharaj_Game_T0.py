@@ -201,40 +201,99 @@ def set_background(image_file):
             div.stButton > button[kind="primary"],
             div.stButton > button[data-testid="stBaseButton-primary"],
             div[data-testid="stFormSubmitButton"] > button {
-                background-color: #ff6600;
-                border-color: #ff6600;
-                color: white;
+                background: linear-gradient(180deg, #ff7a1a 0%, #e65200 100%);
+                border: 2px solid #cc4400;
+                color: #ffffff;
                 font-weight: 900;
                 font-size: 18px;
+                border-radius: 12px;
+                box-shadow: 0 4px 0 #993300, 0 6px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+                transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
             }
             div.stButton > button[kind="primary"]:hover,
             div.stButton > button[data-testid="stBaseButton-primary"]:hover,
             div[data-testid="stFormSubmitButton"] > button:hover {
-                background-color: #e65c00;
-                border-color: #e65c00;
-                color: white;
+                filter: brightness(1.07);
+                transform: translateY(-2px);
+                color: #ffffff;
             }
-            /* Adventure Level buttons: no fill, dark orange border, black text */
+
+            /* --- CREATIVE 3D COLOR-MATCHED ADVENTURE LEVEL BUTTONS --- */
             div[class*="st-key-btn_"] button {
-                background-color: transparent !important;
-                border: 2.5px solid #cc5200 !important;
-                color: #000000 !important;
-                font-weight: 800 !important;
-                font-size: 17px !important;
+                border-radius: 14px !important;
+                padding: 0.55rem 1rem !important;
+                color: #ffffff !important;
+                letter-spacing: 0.4px !important;
+                transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease !important;
             }
             div[class*="st-key-btn_"] button p,
             div[class*="st-key-btn_"] button span {
-                color: #000000 !important;
-                font-weight: 800 !important;
+                color: #ffffff !important;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif !important;
+                font-weight: 900 !important;
                 font-size: 17px !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+                letter-spacing: 0.4px !important;
             }
-            div[class*="st-key-btn_"] button:hover,
-            div[class*="st-key-btn_"] button:focus,
+            div[class*="st-key-btn_"] button:hover {
+                filter: brightness(1.08) !important;
+                transform: translateY(-2px) !important;
+            }
             div[class*="st-key-btn_"] button:active {
-                background-color: rgba(204, 82, 0, 0.08) !important;
-                border-color: #a63f00 !important;
-                color: #000000 !important;
+                transform: translateY(2px) !important;
             }
+
+            /* 1. Family of Bhosales — Royal Amber & Bronze */
+            div[class*="st-key-btn_Lineage"] button {
+                background: linear-gradient(180deg, #e09114 0%, #8a5200 100%) !important;
+                border: 2px solid #6b3f00 !important;
+                box-shadow: 0 4px 0 #523000, 0 6px 12px rgba(122, 73, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            }
+            /* 2. Guess the Weapon — Emerald & Forest */
+            div[class*="st-key-btn_Weapons"] button {
+                background: linear-gradient(180deg, #2eb85c 0%, #007a29 100%) !important;
+                border: 2px solid #006622 !important;
+                box-shadow: 0 4px 0 #004d1a, 0 6px 12px rgba(0, 153, 51, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            }
+            /* 3. Capture of Torna — Royal Violet & Amethyst */
+            div[class*="st-key-btn_Torna"] button {
+                background: linear-gradient(180deg, #9933ff 0%, #5900b3 100%) !important;
+                border: 2px solid #47008f !important;
+                box-shadow: 0 4px 0 #330066, 0 6px 12px rgba(102, 0, 204, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            }
+            /* 4. Birth of a Lion — Sapphire & Royal Blue */
+            div[class*="st-key-btn_Early_Years"] button {
+                background: linear-gradient(180deg, #2693ff 0%, #0052cc 100%) !important;
+                border: 2px solid #0041a3 !important;
+                box-shadow: 0 4px 0 #002e73, 0 6px 12px rgba(0, 102, 204, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            }
+            /* 5. Oath of Swarajya — Fiery Crimson & Garnet */
+            div[class*="st-key-btn_Oath"] button {
+                background: linear-gradient(180deg, #ff4040 0%, #b30000 100%) !important;
+                border: 2px solid #8f0000 !important;
+                box-shadow: 0 4px 0 #660000, 0 6px 12px rgba(204, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            }
+
+            /* --- SECRETS OF SWARAJYA GOLDEN PARCHMENT BUTTONS --- */
+            div[class*="st-key-ff_"] button {
+                background: linear-gradient(180deg, #fff8dc 0%, #ffe49e 100%) !important;
+                border: 2.5px solid #d4af37 !important;
+                border-radius: 30px !important;
+                box-shadow: 0 3px 0 #b8860b, 0 5px 10px rgba(184, 134, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+                transition: transform 0.14s ease, filter 0.14s ease !important;
+            }
+            div[class*="st-key-ff_"] button p,
+            div[class*="st-key-ff_"] button span {
+                color: #7a1f00 !important;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif !important;
+                font-weight: 900 !important;
+                font-size: 16px !important;
+            }
+            div[class*="st-key-ff_"] button:hover {
+                filter: brightness(1.04) !important;
+                transform: translateY(-2px) !important;
+            }
+
             div[data-testid="stForm"] div[data-testid="InputInstructions"] {
                 display: none;
             }
@@ -292,6 +351,10 @@ def set_background(image_file):
                 .level-card-subtitle {
                     font-size: 13px !important;
                     padding: 3px 10px !important;
+                }
+                div[class*="st-key-btn_"] button p,
+                div[class*="st-key-btn_"] button span {
+                    font-size: 15px !important;
                 }
                 .secrets-heading {
                     font-size: 20px !important;
@@ -646,19 +709,19 @@ def render_level_menu():
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage", "Discover")
+        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage", "📜 Discover")
     with col2:
-        render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons", "Sharpen your strategy")
+        render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons", "⚔️ Sharpen Your Strategy")
     with col3:
-        render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna", "March to Win")
+        render_level_card("Capture of Torna", "Year 1646", "⛰️", "#f2e6ff", "#6600cc", "Torna", "🚩 March to Win")
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     _, col4, col5, _ = st.columns([1, 2, 2, 1])
     with col4:
-        render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years", "Be Curious")
+        render_level_card("Birth of a Lion", "1630 - 1645", "👑", "#e6f2ff", "#0066cc", "Early_Years", "🦁 Be Curious")
     with col5:
-        render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath", "It's all yours")
+        render_level_card("Oath of Swarajya", "Year 1645", "🔥", "#ffe6e6", "#cc0000", "Oath", "🔥 It's All Yours")
 
     # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
     st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
@@ -669,9 +732,9 @@ def render_level_menu():
 
     _, ff1, ff2, _ = st.columns([1, 2, 2, 1])
     with ff1:
-        st.button("⭐ True Wealth", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact",))
+        st.button("⭐ True Wealth", key="ff_wealth", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact",))
     with ff2:
-        st.button("⭐ Afzal Khan Strategy", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact_Afzal",))
+        st.button("⭐ Afzal Khan Strategy", key="ff_afzal", width="stretch", type="secondary", on_click=navigate_to, args=("Fun_Fact_Afzal",))
 
 
 # --- WEAPONS LEVEL RENDERER ---
