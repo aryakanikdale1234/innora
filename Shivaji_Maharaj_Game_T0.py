@@ -1,6 +1,4 @@
-import ast
-
-code = r'''import streamlit as st
+import streamlit as st
 import base64
 import html
 import os
@@ -2336,36 +2334,3 @@ with page_slot.container():
             """,
             unsafe_allow_html=True,
         )
-'''
-
-# 1. Verify Python syntax
-ast.parse(code)
-
-# 2. Save to versioned file in current working directory
-filename = "Shivaji_Maharaj_Game_T0_v3.py"
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(code)
-
-# 3. Quick sanity verification of helper functions by compiling pure-logic checks
-ns = {}
-exec(
-    """
-import re
-def normalize_text(text):
-    cleaned = re.sub(r"[^a-z0-9\\s]", " ", text.strip().lower())
-    return re.sub(r"\\s+", " ", cleaned).strip()
-
-def matches_any_answer(user_text, accepted_list):
-    norm_user = normalize_text(user_text)
-    if not norm_user:
-        return False
-    accepted_norms = {normalize_text(ans) for ans in accepted_list}
-    return norm_user in accepted_norms
-""",
-    ns,
-)
-assert ns["matches_any_answer"]("Wagh-Nakh!", ["wagh nakh", "waghnakh"])
-assert ns["matches_any_answer"]("  Jijabai. ", ["jijabai", "jijau"])
-assert not ns["matches_any_answer"]("   ", ["jijabai"])
-
-print(f"Verified syntax & helper logic. Saved {filename} ({len(code.splitlines())} lines).")
