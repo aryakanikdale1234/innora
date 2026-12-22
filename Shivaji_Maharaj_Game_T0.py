@@ -643,7 +643,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY PROUD WINS 🌟</div>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY WINS 🌟</div>",
         unsafe_allow_html=True,
     )
 
