@@ -509,7 +509,7 @@ if st.session_state.player_name:
             unsafe_allow_html=True,
         )
 
-    score_box("👑", "Family of Bhosales", st.session_state.scores.get("Lineage", 0), total_lineage, "#fff0b3", "#e6b800")
+    sscore_box("👑", "Family of Bhosales", st.session_state.scores.get("Lineage", 0), total_lineage, "#fff0b3", "#7A4900")
     score_box("👑", "Birth of a Lion", st.session_state.scores.get("Early_Years", 0), total_early_years, "#e6f2ff", "#0066cc")
     score_box("🗡️", "Guess the Weapon", st.session_state.scores.get("Weapons", 0), total_weapons, "#e6ffe6", "#009933")
 
@@ -581,7 +581,8 @@ def render_level_menu():
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#e6b800", "Lineage")
+        render_level_card("Family of Bhosales", "15th to 17th Century", "👑", "#fff0b3", "#7A4900", "Lineage")
+        
     with col2:
         render_level_card("Guess the Weapon", "", "🗡️", "#e6ffe6", "#009933", "Weapons")
     with col3:
