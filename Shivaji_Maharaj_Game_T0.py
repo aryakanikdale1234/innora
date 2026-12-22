@@ -302,50 +302,122 @@ questions = {
 TIMELINE_EVENTS = [
     {
         "year": "1630",
-        "title": "Birth of a Lion at Shivneri Fort",
+        "title": "Birth of Chhatrapati Shivaji Maharaj",
         "icon": "🦁",
-        "place": "Shivneri Fort, Junnar",
-        "summary": "On February 19, 1630, Shivaji Maharaj was born to Shahaji Raje and Rajmata Jijabai. Named after Goddess Shivai, he grew up hearing tales of bravery, justice, and self-rule.",
+        "place": "Shivneri Fort, Junnar (19 Feb 1630)",
+        "summary": "On February 19, 1630, Shivaji Maharaj was born to Shahaji Raje and Rajmata Jijabai atop Shivneri Fort. Named after Goddess Shivai, he grew up hearing tales of bravery, dharma, and self-rule.",
         "lesson": "Great visions begin with strong values nurtured at home.",
     },
     {
+        "year": "1640",
+        "title": "Maharaj's First Wedding (with Maharani Saibai)",
+        "icon": "💐",
+        "place": "Lal Mahal, Pune (14 May 1640)",
+        "summary": "At Lal Mahal in Pune, young Shivaji Maharaj married Maharani Saibai of the royal Nimbalkar family of Phaltan. Wise, dignified, and deeply supportive, she became his chief queen and trusted confidante.",
+        "lesson": "Strong partnerships built on trust and respect strengthen great missions.",
+    },
+    {
         "year": "1645",
-        "title": "The Sacred Oath at Raireshwar",
+        "title": "Oath of Raireshwar",
         "icon": "🔥",
-        "place": "Raireshwar Temple, Bhor",
-        "summary": "At just 15, young Shivaji gathered his Mavala companions in the temple of Raireshwar and pledged his life to establish Hindavi Swarajya—a kingdom ruled for the welfare of its people.",
+        "place": "Raireshwar Temple, Bhor (April 1645)",
+        "summary": "At just 15, young Shivaji gathered his loyal Mavala companions inside the Raireshwar temple and took a sacred lifelong oath to establish Hindavi Swarajya—a just kingdom ruled for the welfare of its people.",
         "lesson": "A fearless purpose unites ordinary people to achieve extraordinary things.",
     },
     {
         "year": "1646",
         "title": "Capture of Torna (Prachandagad)",
         "icon": "⛰️",
-        "place": "Torna Fort, Pune",
-        "summary": "At age 16, Shivaji Maharaj captured Torna—the very first fort of Swarajya. Hidden treasure discovered during repairs funded the construction of the majestic Rajgad Fort nearby.",
+        "place": "Torna Fort, Pune (1646)",
+        "summary": "At age 16, Shivaji Maharaj captured Torna—the very first fort of Swarajya—and renamed it Prachandagad. Hidden treasure discovered during repairs funded the construction of the majestic Rajgad Fort nearby.",
         "lesson": "Strategy and timing can win victories greater than brute strength alone.",
     },
     {
+        "year": "1648",
+        "title": "Fateh Khan Incident (Battle of Purandar)",
+        "icon": "🛡️",
+        "place": "Purandar & Shirwal, Pune (Aug 1648)",
+        "summary": "When Adil Shah sent General Fateh Khan with a large army to crush young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort with brilliant guerrilla tactics, recaptured Subhanmangal, and routed Fateh Khan's forces.",
+        "lesson": "Knowing your terrain and acting decisively can overcome a much larger force.",
+    },
+    {
+        "year": "1657",
+        "title": "Birth of Chhatrapati Sambhaji Maharaj",
+        "icon": "👶",
+        "place": "Purandar Fort, Pune (14 May 1657)",
+        "summary": "Chhatrapati Sambhaji Maharaj, the eldest son of Shivaji Maharaj and Maharani Saibai, was born at Purandar Fort. Raised under Rajmata Jijabai's care, he grew into a fearless warrior and accomplished Sanskrit scholar.",
+        "lesson": "Raising the next generation with courage and wisdom protects a legacy.",
+    },
+    {
         "year": "1659",
-        "title": "Triumph at Pratapgad",
+        "title": "Afzal Khan Vadh (Battle of Pratapgad)",
         "icon": "⚔️",
-        "place": "Pratapgad Fort, Satara",
-        "summary": "Facing the massive Adil Shahi army under Afzal Khan, Shivaji Maharaj anticipated treachery, outmaneuvered the general with intelligence and Wagh Nakh, and swiftly expanded Swarajya.",
+        "place": "Pratapgad Fort, Satara (10 Nov 1659)",
+        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Shivaji Maharaj anticipated treachery during their meeting at Pratapgad, defeated Afzal Khan with his Wagh Nakh, and swiftly captured enemy forts across the region.",
         "lesson": "Stay calm under pressure, prepare for the unexpected, and plan two steps ahead.",
     },
     {
+        "year": "1660",
+        "title": "Battle of Pawankhind",
+        "icon": "🗡️",
+        "place": "Ghodkhind (Pawankhind), Kolhapur (13 July 1660)",
+        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande and 300 brave Mavalas held off thousands of pursuers in the narrow pass until cannon fire signaled Maharaj's safe arrival.",
+        "lesson": "True devotion to duty turns a narrow mountain pass into eternal glory.",
+    },
+    {
+        "year": "1663",
+        "title": "Surgical Strike on Shaista Khan at Lal Mahal",
+        "icon": "🌙",
+        "place": "Lal Mahal, Pune (5 April 1663)",
+        "summary": "With Mughal general Shaista Khan occupying Pune's Lal Mahal alongside a vast army, Shivaji Maharaj led a daring covert night raid into his own childhood home—severing three of Shaista Khan's fingers as the terrified general escaped through a window and fled Pune.",
+        "lesson": "Boldness, stealth, and intimate knowledge of home ground can stun a mighty opponent.",
+    },
+    {
+        "year": "Jan 1664",
+        "title": "Surat chi Loot (First Sack of Surat)",
+        "icon": "💰",
+        "place": "Surat, Gujarat (5–8 Jan 1664)",
+        "summary": "To recover the heavy losses inflicted by Mughal raids on Swarajya, Shivaji Maharaj marched swiftly with 4,000 cavalry to Surat—the richest Mughal port—and seized vast treasury wealth to strengthen Maratha forts and armies while sparing ordinary citizens and places of worship.",
+        "lesson": "Striking an adversary's economic strength can shift the balance of power.",
+    },
+    {
+        "year": "23 Jan 1664",
+        "title": "Passing of Shahaji Maharaj",
+        "icon": "🕯️",
+        "place": "Hodigere, Karnataka (23 Jan 1664)",
+        "summary": "Shahaji Raje Bhosale—visionary father of Shivaji Maharaj and a legendary general in his own right—passed away following a hunting accident near Hodigere. His dream of self-rule lived on through Swarajya.",
+        "lesson": "Honoring our elders means carrying their highest ideals forward.",
+    },
+    {
+        "year": "1665",
+        "title": "Treaty of Purandar",
+        "icon": "📜",
+        "place": "Purandar Fort, Pune (11 June 1665)",
+        "summary": "Surrounded by Mirza Raja Jai Singh's massive Mughal army and seeking to protect his people and soldiers from devastation, Shivaji Maharaj signed a strategic peace treaty—temporarily ceding 23 forts to preserve Swarajya's core strength for future recovery.",
+        "lesson": "Knowing when to step back tactically preserves the strength to win the long game.",
+    },
+    {
         "year": "1666",
-        "title": "The Legendary Escape from Agra",
+        "title": "Agra Varun Sutka (Escape from Agra)",
         "icon": "🧺",
-        "place": "Agra to Raigad",
-        "summary": "Placed under strict house arrest by Aurangzeb far from home, Shivaji Maharaj hatched a brilliant plan using giant sweet baskets and returned safely across hundreds of miles to his people.",
+        "place": "Agra to Raigad (17 Aug 1666)",
+        "summary": "Placed under strict house arrest by Aurangzeb after standing up fearlessly in the Mughal court, Shivaji Maharaj outwitted imperial guards using giant sweet baskets and journeyed safely across hundreds of miles back to Rajgad.",
         "lesson": "Sharp presence of mind can open doors even inside the tightest prison.",
     },
     {
+        "year": "1670",
+        "title": "Capture of Sinhgad (Kondhana)",
+        "icon": "🧗",
+        "place": "Sinhgad Fort, Pune (4 Feb 1670)",
+        "summary": "Launching the campaign to reclaim forts lost under the Treaty of Purandar, Subhedar Tanaji Malusare scaled the sheer cliffs of Kondhana at night and won back the fort with supreme sacrifice—inspiring Maharaj's famous words: 'Gad aala, pan sinha gela!'",
+        "lesson": "Courageous teamwork and sacrifice achieve what seems impossible.",
+    },
+    {
         "year": "1674",
-        "title": "Coronation as Chhatrapati at Raigad",
+        "title": "Rajyabhishek (Royal Coronation)",
         "icon": "👑",
-        "place": "Raigad Fort, Maharashtra",
-        "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, establishing a sovereign, just administration with an Ashtapradhan council of eight ministers and a strong navy.",
+        "place": "Raigad Fort, Maharashtra (6 June 1674)",
+        "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, formally inaugurating a sovereign Hindavi Swarajya with an Ashtapradhan council of eight ministers, fair justice, and a powerful navy.",
         "lesson": "True sovereignty is built on institutions, justice, and service to every citizen.",
     },
 ]
@@ -380,7 +452,7 @@ def get_progress_stats():
     elif pct >= 20:
         rank = ("🗡️ Shiledar", "Brave Cavalry Warrior of Swarajya", "#00802b", "#e6ffe6")
     else:
-        rank = ("🚩 Mavala Scout", "Rising Hero of the Sahyadri Valleys", "#cc5200", "#ffeedc")
+        rank = ("🚩 शूर Mavla", "Rising Hero of the Sahyadri Valleys", "#cc5200", "#ffeedc")
 
     chapters_done = sum(
         1 for ch in ("Lineage", "Weapons", "Torna", "Early_Years", "Oath") if st.session_state.get(f"{ch}_submitted")
@@ -594,7 +666,7 @@ def build_certificate_html(player_name, stats):
     <h1>Royal Citation of Honor</h1>
     <div class="sub">Proudly presented in celebration of courage, curiosity, and devotion to Swarajya to</div>
     <div class="name">{safe_name}</div>
-    <div><span class="rank-pill">{html.escape(stats['rank_title'])} &bull; {stats['pct']}% Mastery</span></div>
+    <div><span class="rank-pill">{html.escape(stats['rank_title'])} &bull; Swarajya Score: {stats['pct']}%</span></div>
     <div class="scores">
       <div class="score-item"><strong>👑 Family of Bhosales</strong><span>{st.session_state.scores.get('Lineage', 0)} / {len(questions['Lineage'][0]['blanks'])}</span></div>
       <div class="score-item"><strong>👑 Birth of a Lion</strong><span>{st.session_state.scores.get('Early_Years', 0)} / {len(questions['Early_Years'])}</span></div>
@@ -1374,7 +1446,7 @@ def init_or_reset_state(keep_player=False):
     st.session_state.player_name = existing_player
     st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
-    st.session_state["_last_rank_title"] = "🚩 Mavala Scout"
+    st.session_state["_last_rank_title"] = "🚩 शूर Mavla"
     st.session_state.pop("_pending_toast", None)
 
     for chapter in questions.keys():
@@ -1451,7 +1523,7 @@ if st.session_state.player_name:
         unsafe_allow_html=True,
     )
 
-    st.sidebar.progress(stats["pct"] / 100.0, text=f"Swarajya Mastery: {stats['pct']}%")
+    st.sidebar.progress(stats["pct"] / 100.0, text=f"Swarajya Score: {stats['pct']}%")
     st.sidebar.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     st.sidebar.markdown(
@@ -1551,7 +1623,7 @@ def render_level_menu():
                 <div class="quest-banner-rank" style="color: {stats['rank_color']};">{stats['rank_title']}</div>
                 <div class="quest-banner-sub">{stats['rank_desc']} &bull; Chapters Completed: {stats['chapters_done']} / 5</div>
             </div>
-            <div class="quest-banner-score">🌟 Total Mastery: {stats['pct']}% ({stats['earned_quiz']} / {stats['possible_quiz']} pts)</div>
+            <div class="quest-banner-score">🌟 Swarajya Score: {stats['pct']}% ({stats['earned_quiz']} / {stats['possible_quiz']} pts)</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2045,7 +2117,7 @@ def render_timeline_page():
     st.markdown(
         f"""
         <div class="timeline-card">
-            <div class="timeline-year">📅 Year {ev['year']}</div>
+            <div class="timeline-year">📅 {ev['year']}</div>
             <div class="timeline-title">{ev['icon']} {ev['title']}</div>
             <div class="timeline-place">📍 {ev['place']}</div>
             <div class="timeline-body">{ev['summary']}</div>
@@ -2132,7 +2204,7 @@ def render_certificate_page():
             <div style="font-size: 32px; font-weight: 900; color: #cc5200; border-bottom: 3px solid #d4af37; display: inline-block; padding: 2px 24px 6px 24px; margin-bottom: 14px;">{safe_name}</div>
             <div style="margin-bottom: 16px;">
                 <span style="display:inline-block; background:{stats['rank_bg']}; color:{stats['rank_color']}; border:2px solid {stats['rank_color']}; border-radius:25px; padding:6px 18px; font-size:17px; font-weight:900;">
-                    {stats['rank_title']} &bull; {stats['pct']}% Mastery
+                    {stats['rank_title']} &bull; Swarajya Score: {stats['pct']}%
                 </span>
             </div>
             <div style="font-size: 16px; font-weight: bold; color: #333; margin-bottom: 8px;">
