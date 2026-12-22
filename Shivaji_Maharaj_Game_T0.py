@@ -354,7 +354,7 @@ def render_weapon_guess(chapter_key):
     if saved_key not in st.session_state:
         st.session_state[saved_key] = {}
 
-    # Skip past any weapons already answered (prevents double-scoring on navigation or double-clicks)
+    # Skip past any weapons already answered
     while (
         st.session_state.weapon_guess_index < total_weapons
         and st.session_state.weapon_guess_index in st.session_state[saved_key]
@@ -386,7 +386,7 @@ def render_weapon_guess(chapter_key):
     else:
         st.warning(f"⚠️ Image '{q_data['image_path']}' not found in the directory.")
 
-   with st.form(key=f"weapon_form_{idx}", border=False):
+    with st.form(key=f"weapon_form_{idx}", border=False):
         col_input, col_submit = st.columns([3, 7], vertical_alignment="bottom")
         user_guess = col_input.text_input(
             "Type your guess here:",
@@ -418,7 +418,6 @@ def render_weapon_guess(chapter_key):
         time.sleep(2)
         st.session_state.weapon_guess_index = idx + 1
         st.rerun()
-
 
 # --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + SUBMIT RESULT PAGE) ---
 def render_lineage(chapter_key):
