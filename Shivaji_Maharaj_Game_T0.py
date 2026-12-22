@@ -1,5 +1,6 @@
 import streamlit as st
 import base64
+import html
 import os
 import time
 
@@ -13,7 +14,7 @@ def asset_path(filename):
     return os.path.join(BASE_DIR, filename)
 
 
-# --- BACKGROUND IMAGE FUNCTION ---
+# --- BACKGROUND IMAGE & RESPONSIVE CSS FUNCTION ---
 def set_background(image_file):
     full_path = asset_path(image_file)
     shared_css = """
@@ -32,7 +33,29 @@ def set_background(image_file):
                 text-align: center;
                 margin-bottom: 20px;
                 text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
-                font-family: 'Comic Sans MS', cursive, sans-serif;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
+            }
+            .intro-title {
+                font-size: 50px;
+            }
+            .intro-subtitle {
+                font-size: 22px;
+                text-align: center;
+                margin-bottom: 30px;
+                font-weight: bold;
+                color: #333;
+            }
+            .intro-highlight {
+                color: #ff6600;
+                font-size: 28px;
+            }
+            .credit-text {
+                margin-top: 40px;
+                text-align: left;
+                font-size: 26px;
+                font-weight: 900;
+                color: #333;
+                font-style: italic;
             }
             .level-title {
                 font-size: 28px;
@@ -41,6 +64,100 @@ def set_background(image_file):
                 text-align: left;
                 margin-left: -1rem;
                 margin-bottom: 15px;
+            }
+            .level-card {
+                padding: 15px;
+                border-radius: 15px;
+                text-align: center;
+                box-shadow: 3px 4px 10px rgba(0,0,0,0.15);
+                margin-bottom: 10px;
+                height: 180px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            .level-card-icon {
+                font-size: 45px;
+                margin-bottom: 5px;
+                line-height: 1;
+            }
+            .level-card-title {
+                margin: 5px 0;
+                font-weight: 800;
+                font-size: 18px;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
+                line-height: 1.2;
+            }
+            .level-card-subtitle {
+                color: #222;
+                margin: 5px 0 0 0;
+                font-size: 22px;
+                font-weight: 900;
+                background-color: rgba(255,255,255,0.6);
+                padding: 2px 10px;
+                border-radius: 10px;
+                display: inline-block;
+            }
+            .secrets-heading {
+                color: #ff6600;
+                text-align: center;
+                font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
+                font-weight: bold;
+            }
+            .fun-fact-card {
+                padding: 60px;
+                border-radius: 20px;
+                box-shadow: 0px 10px 30px rgba(0,0,0,0.5);
+                margin-top: 15px;
+            }
+            .fun-fact-title {
+                font-family: 'Georgia', serif;
+                font-size: 44px;
+                text-align: center;
+                margin-bottom: 5px;
+                font-weight: 900;
+            }
+            .fun-fact-subtitle {
+                font-family: 'Arial', sans-serif;
+                font-style: italic;
+                text-align: center;
+                margin-bottom: 40px;
+                font-size: 28px;
+            }
+            .fun-fact-body {
+                font-size: 26px;
+                font-weight: bold;
+                line-height: 1.8;
+                color: #333;
+                font-family: 'Georgia', serif;
+                padding: 0 20px;
+            }
+            .fun-fact-dropcap {
+                font-size: 65px;
+                float: left;
+                line-height: 0.8;
+                margin-right: 15px;
+                font-weight: 900;
+            }
+            .fun-fact-highlight {
+                font-size: 28px;
+            }
+            .fun-fact-quote-box {
+                padding: 25px;
+                margin-top: 30px;
+                border-radius: 5px;
+            }
+            .fun-fact-quote-text {
+                text-align: center;
+                font-size: 28px;
+                margin: 0;
+                font-weight: 900;
+                font-style: italic;
+            }
+            div[data-testid="stImage"] img {
+                max-width: 100%;
+                height: auto;
             }
             div.stButton > button[kind="primary"],
             div[data-testid="stFormSubmitButton"] > button {
@@ -58,6 +175,115 @@ def set_background(image_file):
             }
             div[data-testid="stForm"] div[data-testid="InputInstructions"] {
                 display: none;
+            }
+            /* Mobile-only HUD hidden completely on laptops/desktops */
+            .mobile-hud,
+            div[data-testid="stElementContainer"]:has(.mobile-hud) {
+                display: none;
+            }
+
+            /* --- MOBILE RESPONSIVE OVERRIDES (PHONES <= 640px) --- */
+            @media (max-width: 640px) {
+                .stApp {
+                    background-attachment: scroll !important;
+                }
+                .block-container {
+                    padding: 0.9rem !important;
+                    margin-top: 0.5rem !important;
+                    max-width: 98% !important;
+                    border-radius: 12px !important;
+                }
+                .main-title {
+                    font-size: 24px !important;
+                    margin-bottom: 12px !important;
+                }
+                .intro-title {
+                    font-size: 28px !important;
+                }
+                .intro-subtitle {
+                    font-size: 16px !important;
+                    margin-bottom: 18px !important;
+                }
+                .intro-highlight {
+                    font-size: 20px !important;
+                }
+                .credit-text {
+                    margin-top: 20px !important;
+                    font-size: 18px !important;
+                }
+                .level-title {
+                    font-size: 22px !important;
+                    margin-left: 0 !important;
+                    margin-bottom: 10px !important;
+                }
+                .level-card {
+                    height: auto !important;
+                    min-height: 130px !important;
+                    padding: 12px !important;
+                }
+                .level-card-icon {
+                    font-size: 34px !important;
+                }
+                .level-card-title {
+                    font-size: 17px !important;
+                }
+                .level-card-subtitle {
+                    font-size: 15px !important;
+                }
+                .fun-fact-card {
+                    padding: 18px 14px !important;
+                    border-radius: 14px !important;
+                }
+                .fun-fact-title {
+                    font-size: 24px !important;
+                }
+                .fun-fact-subtitle {
+                    font-size: 17px !important;
+                    margin-bottom: 18px !important;
+                }
+                .fun-fact-body {
+                    font-size: 16px !important;
+                    line-height: 1.65 !important;
+                    padding: 0 4px !important;
+                }
+                .fun-fact-dropcap {
+                    font-size: 42px !important;
+                    margin-right: 8px !important;
+                }
+                .fun-fact-highlight {
+                    font-size: 17px !important;
+                }
+                .fun-fact-quote-box {
+                    padding: 14px !important;
+                    margin-top: 18px !important;
+                }
+                .fun-fact-quote-text {
+                    font-size: 17px !important;
+                }
+                div[data-testid="stElementContainer"]:has(.mobile-hud) {
+                    display: block !important;
+                }
+                .mobile-hud {
+                    display: flex !important;
+                    flex-direction: column;
+                    gap: 4px;
+                    background-color: #ffeedc;
+                    border: 2px solid #ff9933;
+                    border-radius: 10px;
+                    padding: 8px 12px;
+                    margin-bottom: 12px;
+                    text-align: center;
+                }
+                .mobile-hud-top {
+                    font-size: 15px;
+                    font-weight: 900;
+                    color: #cc5200;
+                }
+                .mobile-hud-tip {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #444;
+                }
             }
     """
     if os.path.exists(full_path):
@@ -242,7 +468,9 @@ def retry_chapter(chapter_key):
 
 # --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
-    if st.sidebar.button("🔄 Reclaim-Swarajya", type="secondary", width="stretch"):
+    safe_name = html.escape(st.session_state.player_name.upper())
+
+    if st.sidebar.button("🔄 Reclaim Swarajya", type="secondary", width="stretch"):
         init_or_reset_state(keep_player=True)
         st.rerun()
     if st.sidebar.button("👤 New Warrior", type="secondary", width="stretch"):
@@ -254,7 +482,7 @@ if st.session_state.player_name:
         f"""
     <div style="background-color: #ffeedc; padding: 15px; border-radius: 15px; border: 3px solid #ff9933; text-align: center; margin-bottom: 20px;">
         <h1 style='color: #cc5200; text-align: center; font-size: 32px; font-weight: 900; margin: 0;'>🛡️ WARRIOR</h1>
-        <h2 style='text-align: center; color: #333; font-weight: 900; font-size: 26px; margin: 5px 0 0 0;'>{st.session_state.player_name.upper()}</h2>
+        <h2 style='text-align: center; color: #333; font-weight: 900; font-size: 26px; margin: 5px 0 0 0;'>{safe_name}</h2>
     </div>
     """,
         unsafe_allow_html=True,
@@ -299,19 +527,45 @@ if st.session_state.player_name:
     score_box("⛰️", "Capture of Torna", st.session_state.scores.get("Torna", 0), total_torna, "#f2e6ff", "#6600cc")
 
 
+def render_mobile_hud():
+    if st.session_state.player_name:
+        safe_name = html.escape(st.session_state.player_name.upper())
+        earned = (
+            st.session_state.scores.get("Lineage", 0)
+            + st.session_state.scores.get("Early_Years", 0)
+            + st.session_state.scores.get("Weapons", 0)
+            + st.session_state.scores.get("Torna", 0)
+        )
+        possible = (
+            len(questions["Lineage"][0]["blanks"])
+            + len(questions["Early_Years"])
+            + len(questions["Weapons"])
+            + len(questions["Torna"])
+        )
+        st.markdown(
+            f"""
+            <div class="mobile-hud">
+                <div class="mobile-hud-top">🛡️ {safe_name} &nbsp;|&nbsp; 🌟 Score: {earned} / {possible}</div>
+                <div class="mobile-hud-tip">Tap top-left ≫ for Trophies, Reclaim Swarajya &amp; New Warrior</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
 # --- HELPER TO RENDER COMPACT LEVEL CARDS ---
 def render_level_card(title, subtitle, icon, bg_color, border_color, target_page):
     subtitle_html = (
-        f'<h4 style="color: #222; margin: 5px 0 0 0; font-size: 22px; font-weight: 900; background-color: rgba(255,255,255,0.6); padding: 2px 10px; border-radius: 10px; display: inline-block;">📅 {subtitle}</h4>'
+        f'<h4 class="level-card-subtitle">📅 {subtitle}</h4>'
         if subtitle
         else ""
     )
 
     st.markdown(
         f"""
-    <div style="background-color: {bg_color}; padding: 15px; border-radius: 15px; text-align: center; border: 4px solid {border_color}; box-shadow: 3px 4px 10px rgba(0,0,0,0.15); margin-bottom: 10px; height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-        <div style="font-size: 45px; margin-bottom: 5px; line-height: 1;">{icon}</div>
-        <h2 style="color: {border_color}; margin: 5px 0; font-weight: 800; font-size: 18px; font-family: 'Comic Sans MS', cursive, sans-serif; line-height: 1.2;">{title}</h2>
+    <div class="level-card" style="background-color: {bg_color}; border: 4px solid {border_color};">
+        <div class="level-card-icon">{icon}</div>
+        <h2 class="level-card-title" style="color: {border_color};">{title}</h2>
         {subtitle_html}
     </div>
     """,
@@ -344,7 +598,7 @@ def render_level_menu():
     # --- SECRETS OF SWARAJYA SECTION (FUN FACTS ROW) ---
     st.markdown("<hr style='border: 2px dashed #ff9933; margin: 30px 0 20px 0;'>", unsafe_allow_html=True)
     st.markdown(
-        "<h3 style='color: #ff6600; text-align: center; font-family: \"Comic Sans MS\", cursive, sans-serif; font-weight: bold;'>✨ Secrets of Swarajya ✨</h3>",
+        "<h3 class='secrets-heading'>✨ Secrets of Swarajya ✨</h3>",
         unsafe_allow_html=True,
     )
 
@@ -444,7 +698,11 @@ def render_lineage(chapter_key):
         image_filename = "Shivaji_Family_Tree2.png"
         image_full_path = asset_path(image_filename)
         if os.path.exists(image_full_path):
-            st.image(image_full_path, width="stretch", caption="Fill in the blanks based on the tree above.")
+            st.image(
+                image_full_path,
+                width="stretch",
+                caption="Fill in the blanks based on the tree above (tap fullscreen icon to zoom on mobile).",
+            )
         else:
             st.warning(f"⚠️ '{image_filename}' not found in the directory.")
 
@@ -643,15 +901,20 @@ if st.session_state.current_page == "Introduction":
             border: 3px solid #e6b800;
             box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
         }
+        @media (max-width: 640px) {
+            div[data-testid="stForm"] {
+                padding: 16px !important;
+            }
+        }
         </style>
         """,
         unsafe_allow_html=True,
     )
-    st.markdown('<div class="main-title" style="font-size: 50px;">🚩 Welcome to Swarajya Quest! 🚩</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title intro-title">🚩 Welcome to Swarajya Quest! 🚩</div>', unsafe_allow_html=True)
     st.markdown(
         """
-    <div style="font-size: 22px; text-align: center; margin-bottom: 30px; font-weight: bold; color: #333;">
-        Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span style="color: #ff6600; font-size: 28px;">Chhatrapati Shivaji Maharaj</span>
+    <div class="intro-subtitle">
+        Step back in time to the 16th-17th century! Test your knowledge, guess ancient weapons, and learn about India's greatest warrior king... <br><span class="intro-highlight">Chhatrapati Shivaji Maharaj</span>
     </div>
     """,
         unsafe_allow_html=True,
@@ -673,7 +936,7 @@ if st.session_state.current_page == "Introduction":
     # Bottom-left credit on the Introduction panel
     st.markdown(
         """
-        <div style="margin-top: 40px; text-align: left; font-size: 26px; font-weight: 900; color: #333; font-style: italic;">
+        <div class="credit-text">
             Brought to you by Arya
         </div>
         """,
@@ -682,24 +945,26 @@ if st.session_state.current_page == "Introduction":
 
 elif st.session_state.current_page == "Level_Menu":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     render_level_menu()
 
 # --- FUN FACT PAGE (TRUE WEALTH) ---
 elif st.session_state.current_page == "Fun_Fact":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_ff", on_click=navigate_to, args=("Level_Menu",))
 
     st.markdown(
-        """<div style="background-color: rgba(255, 250, 240, 0.95); padding: 60px; border-radius: 20px; border: 5px solid #d4af37; box-shadow: 0px 10px 30px rgba(0,0,0,0.5); margin-top: 15px;">
-<h1 style="color: #b8860b; font-family: 'Georgia', serif; font-size: 44px; text-align: center; margin-bottom: 5px; font-weight: 900;">👑 The Wealth of a True King 👑</h1>
-<h3 style="color: #8b0000; font-family: 'Arial', sans-serif; font-style: italic; text-align: center; margin-bottom: 40px; font-size: 28px;">"Why don't we see golden thrones or luxurious palaces of Shivaji Maharaj?"</h3>
-<div style="font-size: 26px; font-weight: bold; line-height: 1.8; color: #333; font-family: 'Georgia', serif; padding: 0 20px;">
-<p><span style="font-size: 65px; color: #d4af37; float: left; line-height: 0.8; margin-right: 15px; font-weight: 900;">S</span>hivaji Maharaj used the kingdom's money very differently from many other rulers of his time. While some kings spent large amounts of wealth on luxurious palaces, gold thrones, expensive jewellery, and personal comfort, Shivaji Maharaj believed that the treasury belonged to the people.</p>
+        """<div class="fun-fact-card" style="background-color: rgba(255, 250, 240, 0.95); border: 5px solid #d4af37;">
+<h1 class="fun-fact-title" style="color: #b8860b;">👑 The Wealth of a True King 👑</h1>
+<h3 class="fun-fact-subtitle" style="color: #8b0000;">"Why don't we see golden thrones or luxurious palaces of Shivaji Maharaj?"</h3>
+<div class="fun-fact-body">
+<p><span class="fun-fact-dropcap" style="color: #d4af37;">S</span>hivaji Maharaj used the kingdom's money very differently from many other rulers of his time. While some kings spent large amounts of wealth on luxurious palaces, gold thrones, expensive jewellery, and personal comfort, Shivaji Maharaj believed that the treasury belonged to the people.</p>
 <p>Whenever Swarajya gained wealth or captured an enemy's treasure, Maharaj did not use it for himself. Instead, he spent the money to help the public. He provided grains and seeds to farmers, built irrigation systems, and gave support to people during droughts and difficult times.</p>
 <p>Rather than building grand palaces, he used the kingdom's resources to build and repair forts. These forts protected the people and helped defend Swarajya from enemies. He also made sure that soldiers, workers, and craftsmen received fair salaries directly from the treasury instead of giving large land grants to a few powerful people.</p>
-<p style="color: #b8860b; font-size: 28px;">Samarth Ramdas Swami had told Shivaji Maharaj that <em>"the swaraj/kingdom belong to the people, you are not the owner of empire but just a caretaker."</em> Shivaji Maharaj always remembered this and ruled his kingdom that way.</p>
-<div style="background-color: #fff8dc; padding: 25px; border-left: 8px solid #d4af37; margin-top: 30px; border-radius: 5px;">
-<p style="text-align: center; font-size: 28px; color: #8b0000; margin: 0; font-weight: 900; font-style: italic;">"For Shivaji Maharaj, the greatness of a king was not measured by wealth or luxury. He believed that a ruler's true success came from the safety, prosperity, and happiness of his people."</p>
+<p class="fun-fact-highlight" style="color: #b8860b;">Samarth Ramdas Swami had told Shivaji Maharaj that <em>"the swaraj/kingdom belong to the people, you are not the owner of empire but just a caretaker."</em> Shivaji Maharaj always remembered this and ruled his kingdom that way.</p>
+<div class="fun-fact-quote-box" style="background-color: #fff8dc; border-left: 8px solid #d4af37;">
+<p class="fun-fact-quote-text" style="color: #8b0000;">"For Shivaji Maharaj, the greatness of a king was not measured by wealth or luxury. He believed that a ruler's true success came from the safety, prosperity, and happiness of his people."</p>
 </div>
 </div>
 </div>""",
@@ -709,17 +974,18 @@ elif st.session_state.current_page == "Fun_Fact":
 # --- FUN FACT PAGE (AFZAL KHAN STRATEGY) ---
 elif st.session_state.current_page == "Fun_Fact_Afzal":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_ff_afzal", on_click=navigate_to, args=("Level_Menu",))
 
     st.markdown(
-        """<div style="background-color: rgba(255, 245, 245, 0.95); padding: 60px; border-radius: 20px; border: 5px solid #b30000; box-shadow: 0px 10px 30px rgba(0,0,0,0.5); margin-top: 15px;">
-<h1 style="color: #800000; font-family: 'Georgia', serif; font-size: 44px; text-align: center; margin-bottom: 5px; font-weight: 900;">⚔️ The Master Strategist ⚔️</h1>
-<h3 style="color: #cc0000; font-family: 'Arial', sans-serif; font-style: italic; text-align: center; margin-bottom: 40px; font-size: 28px;">"The Aftermath of Afzal Khan Vadh"</h3>
-<div style="font-size: 26px; font-weight: bold; line-height: 1.8; color: #333; font-family: 'Georgia', serif; padding: 0 20px;">
-<p><span style="font-size: 65px; color: #b30000; float: left; line-height: 0.8; margin-right: 15px; font-weight: 900;">W</span>hen Shivaji Maharaj killed Afzal Khan, he didn't waste time in celebrating its joy.</p>
+        """<div class="fun-fact-card" style="background-color: rgba(255, 245, 245, 0.95); border: 5px solid #b30000;">
+<h1 class="fun-fact-title" style="color: #800000;">⚔️ The Master Strategist ⚔️</h1>
+<h3 class="fun-fact-subtitle" style="color: #cc0000;">"The Aftermath of Afzal Khan Vadh"</h3>
+<div class="fun-fact-body">
+<p><span class="fun-fact-dropcap" style="color: #b30000;">W</span>hen Shivaji Maharaj killed Afzal Khan, he didn't waste time in celebrating its joy.</p>
 <p>Instead, steady post-planning was already done, and till the people could get out of the shock, he captured many forts and expanded his Swaraj!</p>
-<div style="background-color: #ffe6e6; padding: 25px; border-left: 8px solid #b30000; margin-top: 30px; border-radius: 5px;">
-<p style="text-align: center; font-size: 28px; color: #800000; margin: 0; font-weight: 900; font-style: italic;">"Isn't this inspiring? True leaders focus on the next victory, not just the last one."</p>
+<div class="fun-fact-quote-box" style="background-color: #ffe6e6; border-left: 8px solid #b30000;">
+<p class="fun-fact-quote-text" style="color: #800000;">"Isn't this inspiring? True leaders focus on the next victory, not just the last one."</p>
 </div>
 </div>
 </div>""",
@@ -728,30 +994,35 @@ elif st.session_state.current_page == "Fun_Fact_Afzal":
 
 elif st.session_state.current_page == "Weapons":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_wep", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">🗡️ Guess the Weapon</div>', unsafe_allow_html=True)
     render_weapon_guess("Weapons")
 
 elif st.session_state.current_page == "Lineage":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_lin", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">👑 Family of Bhosales</div>', unsafe_allow_html=True)
     render_lineage("Lineage")
 
 elif st.session_state.current_page == "Early_Years":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_ey", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">👑 Birth of a Lion</div>', unsafe_allow_html=True)
     render_quiz("Early_Years")
 
 elif st.session_state.current_page == "Oath":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_oath", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">🔥 Your Oath of Swarajya</div>', unsafe_allow_html=True)
     render_descriptive_chapter("Oath")
 
 elif st.session_state.current_page == "Torna":
     set_background("shivaji2.jpg")
+    render_mobile_hud()
     st.button("🔙 Back to Map", key="back_torna", on_click=navigate_to, args=("Level_Menu",))
     st.markdown('<div class="level-title">⛰️ The Capture of Torna</div>', unsafe_allow_html=True)
     render_quiz("Torna")
