@@ -237,7 +237,7 @@ def retry_chapter(chapter_key):
 
 # --- LEFT SIDEBAR: PROFILE & DECORATIVE SCOREBOARD ---
 if st.session_state.player_name:
-    if st.sidebar.button("🔄 Restart Entire Quest", type="secondary", width="stretch"):
+    if st.sidebar.button("🔄 Restart Quest", type="secondary", width="stretch"):
         init_or_reset_state()
         st.rerun()
     st.sidebar.write("---")
