@@ -1,4 +1,6 @@
-import streamlit as st
+import ast
+
+code = r'''import streamlit as st
 import base64
 import html
 import os
@@ -307,6 +309,17 @@ def set_background(image_file):
             div[data-testid="stForm"] div[data-testid="InputInstructions"] {
                 display: none;
             }
+
+            /* Instantly hide stale Level Menu boxes during page switches */
+            div[class*="st-key-page_Level_Menu"][data-stale="true"],
+            div[class*="st-key-page_Level_Menu"] [data-stale="true"],
+            div[data-stale="true"]:has(.level-card),
+            div[data-stale="true"]:has(div[class*="st-key-btn_"]),
+            div[data-stale="true"]:has(.secrets-heading),
+            div[data-stale="true"]:has(div[class*="st-key-ff_"]) {
+                display: none !important;
+            }
+
             /* Mobile-only HUD hidden completely on laptops/desktops */
             .mobile-hud,
             div[data-testid="stElementContainer"]:has(.mobile-hud) {
@@ -630,7 +643,7 @@ if st.session_state.player_name:
     )
 
     st.sidebar.markdown(
-        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY WINS 🌟</div>",
+        "<div style='color: #0066cc; text-align: center; font-weight: 900; font-size: 22px; background-color: #e6f2ff; border-radius: 10px; padding: 8px 5px; margin-bottom: 12px;'>🌟 MY PROUD WINS 🌟</div>",
         unsafe_allow_html=True,
     )
 
@@ -892,7 +905,7 @@ def render_lineage(chapter_key):
 
         st.session_state.scores[chapter_key] = score
 
-        if st.button("Move to New Adventure", type="primary", width="stretch"):
+        if st.button("Submit Answers", type="primary", width="stretch"):
             if unattempted:
                 st.session_state[f"{chapter_key}_check_unattempted"] = True
                 st.warning(f"⚠️ Please attempt all blanks before submitting! Not attempted: {', '.join(unattempted)}")
@@ -1035,6 +1048,7 @@ page_slot = st.empty()
 
 if st.session_state.get("_last_rendered_page") != st.session_state.current_page:
     page_slot.empty()
+    time.sleep(0.05)  # Flushes the cleared slot to the browser before drawing the new page
     st.session_state._last_rendered_page = st.session_state.current_page
 
 with page_slot.container():
@@ -1086,7 +1100,7 @@ with page_slot.container():
         st.markdown(
             """
             <div class="credit-text">
-                Concept and Design by Arya Kanikdale
+                Designed and conceived by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
@@ -1094,7 +1108,8 @@ with page_slot.container():
 
     elif st.session_state.current_page == "Level_Menu":
         render_mobile_hud()
-        render_level_menu()
+        with st.container(key="page_Level_Menu"):
+            render_level_menu()
 
     # --- FUN FACT PAGE (TRUE WEALTH) ---
     elif st.session_state.current_page == "Fun_Fact":
@@ -1172,8 +1187,15 @@ with page_slot.container():
         st.markdown(
             """
             <div class="app-footer">
-                Concept and Design by Arya Kanikdale
+                Designed and conceived by Arya Kanikdale
             </div>
             """,
             unsafe_allow_html=True,
         )
+'''
+
+ast.parse(code)
+with open("Shivaji_Maharaj_Game_T0.py", "w", encoding="utf-8") as f:
+    f.write(code)
+
+print("Syntax verified. Lines written:", len(code.splitlines()))
