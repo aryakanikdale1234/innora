@@ -338,7 +338,7 @@ TIMELINE_EVENTS = [
         "title": "Fateh Khan Incident (Battle of Purandar)",
         "icon": "🛡️",
         "place": "Purandar & Shirwal, Pune (Aug 1648)",
-        "summary": "When Adil Shah sent General Fateh Khan with a large army to crush young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort with brilliant guerrilla tactics, recaptured Subhanmangal, and routed Fateh Khan's forces.",
+        "summary": "When Adil Shah sent General Fateh Khan with a large army to crush the young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort using brilliant guerrilla tactics. Simultaneously, he tactfully wrote to Mughal Prince Murad Baksh, offering a strategic alliance to pressure the Adilshahi Sultanate into releasing his father, Shahaji Raje."
         "lesson": "Knowing your terrain and acting decisively can overcome a much larger force.",
     },
     {
@@ -354,32 +354,30 @@ TIMELINE_EVENTS = [
         "title": "Afzal Khan Vadh (Battle of Pratapgad)",
         "icon": "⚔️",
         "place": "Pratapgad Fort, Satara (10 Nov 1659)",
-        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Shivaji Maharaj anticipated treachery during their meeting at Pratapgad, defeated Afzal Khan with his Wagh Nakh, and swiftly captured enemy forts across the region.",
-        "lesson": "Stay calm under pressure, prepare for the unexpected, and plan two steps ahead.",
+        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force.
     },
     {
         "year": "1660",
         "title": "Battle of Pawankhind",
         "icon": "🗡️",
         "place": "Ghodkhind (Pawankhind), Kolhapur (13 July 1660)",
-        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande and 300 brave Mavalas held off thousands of pursuers in the narrow pass until cannon fire signaled Maharaj's safe arrival.",
-        "lesson": "True devotion to duty turns a narrow mountain pass into eternal glory.",
+        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande,Rayaji and 300 brave Mavalas defeated thousands of adilshahi soilders in the Ghorkhind until cannon fire signaled Maharaj's safe arrival.",
+        "lesson": "True devotion of shivkashi towards the maharj.",
     },
     {
         "year": "1663",
-        "title": "Surgical Strike on Shaista Khan at Lal Mahal",
+        "title": " Shaista Khan vadh at Lal Mahal",
         "icon": "🌙",
         "place": "Lal Mahal, Pune (5 April 1663)",
-        "summary": "With Mughal general Shaista Khan occupying Pune's Lal Mahal alongside a vast army, Shivaji Maharaj led a daring covert night raid into his own childhood home—severing three of Shaista Khan's fingers as the terrified general escaped through a window and fled Pune.",
-        "lesson": "Boldness, stealth, and intimate knowledge of home ground can stun a mighty opponent.",
+        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya.
+        "lesson": "Boldness, stealth, can stun a mighty opponent.",
     },
     {
         "year": "Jan 1664",
         "title": "Surat chi Loot (First Sack of Surat)",
         "icon": "💰",
         "place": "Surat, Gujarat (5–8 Jan 1664)",
-        "summary": "To recover the heavy losses inflicted by Mughal raids on Swarajya, Shivaji Maharaj marched swiftly with 4,000 cavalry to Surat—the richest Mughal port—and seized vast treasury wealth to strengthen Maratha forts and armies while sparing ordinary citizens and places of worship.",
-        "lesson": "Striking an adversary's economic strength can shift the balance of power.",
+        "summary": "The Surat campaign was never about plunder; it was about reclaiming the wealth that rightfully belonged to Swarajya."
     },
     {
         "year": "23 Jan 1664",
@@ -395,7 +393,7 @@ TIMELINE_EVENTS = [
         "icon": "📜",
         "place": "Purandar Fort, Pune (11 June 1665)",
         "summary": "Surrounded by Mirza Raja Jai Singh's massive Mughal army and seeking to protect his people and soldiers from devastation, Shivaji Maharaj signed a strategic peace treaty—temporarily ceding 23 forts to preserve Swarajya's core strength for future recovery.",
-        "lesson": "Knowing when to step back tactically preserves the strength to win the long game.",
+        "lesson":  "दहा पावलं पुढे जायला, एक पाऊल मागे टाकावं लागतं."
     },
     {
         "year": "1666",
@@ -419,7 +417,7 @@ TIMELINE_EVENTS = [
         "icon": "👑",
         "place": "Raigad Fort, Maharashtra (6 June 1674)",
         "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, formally inaugurating a sovereign Hindavi Swarajya with an Ashtapradhan council of eight ministers, fair justice, and a powerful navy.",
-        "lesson": "True sovereignty is built on institutions, justice, and service to every citizen.",
+        "this was a very big moment for swarajya"
     },
 ]
 
