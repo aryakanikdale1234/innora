@@ -300,6 +300,7 @@ questions = {
 
 
 # --- INTERACTIVE TIMELINE MILESTONES ---
+# --- INTERACTIVE TIMELINE MILESTONES ---
 TIMELINE_EVENTS = [
     {
         "year": "1630",
@@ -354,30 +355,32 @@ TIMELINE_EVENTS = [
         "title": "Afzal Khan Vadh (Battle of Pratapgad)",
         "icon": "⚔️",
         "place": "Pratapgad Fort, Satara (10 Nov 1659)",
-        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force."
+        "summary": "Facing the massive Adil Shahi army led by Afzal Khan and recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force.",
+        "lesson": "Sharp strategy and personal courage can outweigh brute force.",
     },
     {
         "year": "1660",
         "title": "Battle of Pawankhind",
         "icon": "🗡️",
         "place": "Ghodkhind (Pawankhind), Kolhapur (13 July 1660)",
-        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande,Rayaji and 300 brave Mavalas defeated thousands of adilshahi soilders in the Ghorkhind until cannon fire signaled Maharaj's safe arrival.",
-        "lesson": "True devotion of shivkashi towards the maharj.",
+        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande, Rayaji, and 300 brave Mavalas defeated thousands of Adilshahi soldiers in Ghodkhind until cannon fire signaled Maharaj's safe arrival.",
+        "lesson": "True devotion of Shiva Kashid and brave Mavalas towards Maharaj.",
     },
     {
         "year": "1663",
-        "title": " Shaista Khan vadh at Lal Mahal",
+        "title": "Shaista Khan Raid at Lal Mahal",
         "icon": "🌙",
         "place": "Lal Mahal, Pune (5 April 1663)",
-        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya."
-        "lesson":  "Boldness, stealth, can stun a mighty opponent.",
+        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya.",
+        "lesson": "Boldness and stealth can stun a mighty opponent.",
     },
     {
         "year": "Jan 1664",
         "title": "Surat chi Loot (First Sack of Surat)",
         "icon": "💰",
         "place": "Surat, Gujarat (5–8 Jan 1664)",
-        "summary": "The Surat campaign was never about plunder; it was about reclaiming the wealth that rightfully belonged to Swarajya."
+        "summary": "The Surat campaign was never about plunder; it was about reclaiming the wealth that rightfully belonged to Swarajya.",
+        "lesson": "Strategic recovery of resources strengthens the foundation of Swarajya.",
     },
     {
         "year": "23 Jan 1664",
@@ -393,7 +396,7 @@ TIMELINE_EVENTS = [
         "icon": "📜",
         "place": "Purandar Fort, Pune (11 June 1665)",
         "summary": "Surrounded by Mirza Raja Jai Singh's massive Mughal army and seeking to protect his people and soldiers from devastation, Shivaji Maharaj signed a strategic peace treaty—temporarily ceding 23 forts to preserve Swarajya's core strength for future recovery.",
-        "lesson":  "दहा पावलं पुढे जायला, एक पाऊल मागे टाकावं लागतं."
+        "lesson": "दहा पावलं पुढे जायला, एक पाऊल मागे टाकावं लागतं.",
     },
     {
         "year": "1666",
@@ -417,9 +420,11 @@ TIMELINE_EVENTS = [
         "icon": "👑",
         "place": "Raigad Fort, Maharashtra (6 June 1674)",
         "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, formally inaugurating a sovereign Hindavi Swarajya with an Ashtapradhan council of eight ministers, fair justice, and a powerful navy.",
-        "this was a very big moment for swarajya"
+        "lesson": "This was a very big moment for Swarajya.",
     },
 ]
+
+# End of Timelines
 
 # --- WARRIOR RANK & PROGRESS HELPERS ---
 def get_progress_stats():
