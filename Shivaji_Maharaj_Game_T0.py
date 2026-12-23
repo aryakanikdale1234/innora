@@ -354,7 +354,7 @@ TIMELINE_EVENTS = [
         "title": "Afzal Khan Vadh (Battle of Pratapgad)",
         "icon": "⚔️",
         "place": "Pratapgad Fort, Satara (10 Nov 1659)",
-        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force.
+        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force."
     },
     {
         "year": "1660",
