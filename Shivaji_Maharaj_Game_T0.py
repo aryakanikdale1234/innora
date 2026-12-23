@@ -339,7 +339,7 @@ TIMELINE_EVENTS = [
         "icon": "🛡️",
         "place": "Purandar & Shirwal, Pune (Aug 1648)",
         "summary": "When Adil Shah sent General Fateh Khan with a large army to crush the young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort using brilliant guerrilla tactics. Simultaneously, he tactfully wrote to Mughal Prince Murad Baksh, offering a strategic alliance to pressure the Adilshahi Sultanate into releasing his father, Shahaji Raje."
-        "lesson": "Knowing your terrain and acting decisively can overcome a much larger force.",
+        "lesson": "Knowing your terrain and acting decisively can overcome a much larger force."
     },
     {
         "year": "1657",
