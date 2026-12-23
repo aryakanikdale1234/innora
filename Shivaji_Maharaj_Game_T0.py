@@ -2341,14 +2341,14 @@ def render_certificate_page():
         else ""
     )
 
-    rajmudra_b64 = get_asset_base64("Rajmudra2.png")
+    rajmudra_b64 = get_asset_base64("Rajmudra3.png")
     if rajmudra_b64 is not None:
         preview_seal_html = (
             f'<img src="data:image/png;base64,{rajmudra_b64}" alt="Rajmudra Royal Seal" '
             'style="width: 105px; height: 105px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(139, 69, 0, 0.35));" />'
         )
     else:
-        st.warning("⚠️ 'Rajmudra2.png' not found in the repository directory. Showing fallback seal.")
+        st.warning("⚠️ 'Rajmudra3.png' not found in the repository directory. Showing fallback seal.")
         seal_badge = "🏆 GOLDEN ROYAL SEAL" if stats["chapters_done"] == 5 else "🛡️ SWARAJYA HONOR SEAL"
         preview_seal_html = f'<strong style="color:#8b0000;">{seal_badge}</strong>'
 
