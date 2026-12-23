@@ -518,7 +518,7 @@ def build_certificate_html(player_name, stats):
         </div>
         """
 
-    rajmudra_b64 = get_asset_base64("Rajmudra2.png")
+    rajmudra_b64 = get_asset_base64("Rajmudra3.png")
     if rajmudra_b64 is not None:
         seal_html = f'<div class="seal-img-wrap"><img src="data:image/png;base64,{rajmudra_b64}" alt="Rajmudra Royal Seal" class="seal-img" /></div>'
     else:
