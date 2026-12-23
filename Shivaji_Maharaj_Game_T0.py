@@ -369,7 +369,7 @@ TIMELINE_EVENTS = [
         "title": " Shaista Khan vadh at Lal Mahal",
         "icon": "🌙",
         "place": "Lal Mahal, Pune (5 April 1663)",
-        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya.
+        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya."
         "lesson": "Boldness, stealth, can stun a mighty opponent.",
     },
     {
