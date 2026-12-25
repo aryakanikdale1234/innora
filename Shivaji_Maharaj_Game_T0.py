@@ -539,6 +539,12 @@ LINEAGE_DND_CSS = """
     transform: scale(1.015);
 }
 
+.slot-row.drag-blocked {
+    border-color: #c62828 !important;
+    background: linear-gradient(90deg, #fff4f4 0%, #ffe3e3 100%) !important;
+    box-shadow: 0 0 0 2px rgba(198, 40, 40, 0.22);
+}
+
 .slot-row.is-filled {
     border-color: #c78b18;
     background: linear-gradient(90deg, #fffbf0 0%, #fff0c7 100%);
@@ -821,8 +827,8 @@ LINEAGE_DND_CSS = """
 }
 
 .tray-zone.drag-over {
-    background: rgba(255, 179, 71, 0.2);
-    box-shadow: inset 0 0 0 2px #ff8800;
+    background: rgba(255, 179, 71, 0.24);
+    box-shadow: inset 0 0 0 2.5px dashed #ff8800;
 }
 
 .seal-card {
@@ -1138,7 +1144,7 @@ LINEAGE_DND_CSS = """
 """
 
 LINEAGE_DND_JS = """
-export default function ({ parentElement, data, setStateValue, setTriggerValue }) {
+export default function ({ parentElement, data, setTriggerValue }) {
     const root = parentElement.querySelector("#royal-match-root");
     if (!root || !data) return;
 
@@ -1153,29 +1159,27 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         ? { ...data.initial_matches }
         : {};
 
-    function sameMatches(a, b) {
-        const ka = Object.keys(a || {}).sort();
-        const kb = Object.keys(b || {}).sort();
-        if (ka.length !== kb.length) return false;
-        for (let i = 0; i < ka.length; i++) {
-            if (ka[i] !== kb[i] || a[ka[i]] !== b[kb[i]]) return false;
+    // CRITICAL FIX: Once initialized for this attempt, the browser DOM state (root._matches)
+    // is the single source of truth during play so Streamlit reruns can NEVER pull dropped
+    // seals back to the Royal Name Seals tray!
+    if (root._initialized && root._attemptId === attemptId) {
+        if (incomingSubmitted && !root._submitted) {
+            root._submitted = true;
+            if (Object.keys(root._matches).length === 0 && Object.keys(incomingMatches).length > 0) {
+                root._matches = { ...incomingMatches };
+            }
+            if (typeof root._render === "function") {
+                root._render();
+            }
         }
-        return true;
+        return () => {
+            if (!root.isConnected && typeof root._cleanupDrag === "function") {
+                root._cleanupDrag();
+            }
+        };
     }
 
-    // Avoid jarring DOM rebuilds when Streamlit echoes back our own latest state
-    if (
-        root._initialized &&
-        root._attemptId === attemptId &&
-        (
-            root._activeDrag ||
-            (root._submitted === incomingSubmitted && sameMatches(root._matches, incomingMatches))
-        )
-    ) {
-        return;
-    }
-
-    // Clean up any stale pointer drag before re-initializing
+    // Fresh mount or brand-new attempt
     if (typeof root._cleanupDrag === "function") {
         root._cleanupDrag();
     }
@@ -1191,11 +1195,14 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
     const defaultOrder = Array.isArray(data.card_order) && data.card_order.length === cards.length
         ? [...data.card_order]
         : cards.map((c) => c.id);
-    if (!root._cardOrder || root._cardOrderAttempt !== attemptId) {
-        root._cardOrder = defaultOrder;
-        root._cardOrderAttempt = attemptId;
-    }
+    root._cardOrder = defaultOrder;
     root._initialized = true;
+
+    // Prevent native HTML5 drag-ghost from hijacking pointer drag
+    if (!root._dragPreventBound) {
+        root.addEventListener("dragstart", (ev) => ev.preventDefault());
+        root._dragPreventBound = true;
+    }
 
     function escapeHtml(str) {
         return String(str || "")
@@ -1217,10 +1224,6 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         return null;
     }
 
-    function syncMatchesToPython() {
-        setStateValue("matches", { ...root._matches });
-    }
-
     function placeCardInSlot(cardId, targetSlotId, fromSlotId) {
         if (root._submitted || !cardMap[cardId]) return;
         const sourceSlot = fromSlotId || findSlotByCard(cardId);
@@ -1231,11 +1234,19 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             return;
         }
 
+        // Never silently push an already-dropped seal back to the tray!
+        // Dropping from the tray requires an empty Drop Zone; dragging between two
+        // Drop Zones cleanly swaps them without sending either back to the tray.
+        if (existingInTarget && !sourceSlot) {
+            root._hintToast = "🔒 That Drop Zone already has a seal! Drop into an empty Drop Zone, or remove the existing seal with ✕ first.";
+            render();
+            return;
+        }
+
         if (sourceSlot) {
             delete root._matches[sourceSlot];
         }
 
-        // Smooth swap when dragging between two occupied Drop Zones
         if (existingInTarget && sourceSlot) {
             root._matches[sourceSlot] = existingInTarget;
         }
@@ -1245,7 +1256,6 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         root._alertMessage = "";
         root._hintToast = "";
         render();
-        syncMatchesToPython();
     }
 
     function removeCardFromSlot(slotId) {
@@ -1256,7 +1266,6 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             root._alertMessage = "";
             root._hintToast = "";
             render();
-            syncMatchesToPython();
         }
     }
 
@@ -1282,7 +1291,6 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         root._alertMessage = "";
         root._hintToast = "";
         render();
-        syncMatchesToPython();
     }
 
     function handleSubmit() {
@@ -1301,12 +1309,14 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         root._submitted = true;
         const finalMatches = { ...root._matches };
         render();
-        setStateValue("matches", finalMatches);
+        // Single atomic trigger to Python ONLY on Submit Answers (zero mid-drag reruns!)
         setTriggerValue("submitted", finalMatches);
     }
 
-    function findDropSlotAtPoint(clientX, clientY) {
-        const slotEls = root.querySelectorAll(".slot-row");
+    function findDropSlot(clientX, clientY, ghostRect) {
+        const slotEls = Array.from(root.querySelectorAll(".slot-row"));
+
+        // 1. Exact pointer hit inside a Drop Zone row
         for (const el of slotEls) {
             const rect = el.getBoundingClientRect();
             if (
@@ -1318,6 +1328,24 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                 return el;
             }
         }
+
+        // 2. Forgiving fallback: largest overlap with the dragged seal card
+        if (ghostRect) {
+            let bestEl = null;
+            let bestArea = 0;
+            for (const el of slotEls) {
+                const rect = el.getBoundingClientRect();
+                const ox = Math.max(0, Math.min(ghostRect.right, rect.right) - Math.max(ghostRect.left, rect.left));
+                const oy = Math.max(0, Math.min(ghostRect.bottom, rect.bottom) - Math.max(ghostRect.top, rect.top));
+                const area = ox * oy;
+                if (area > bestArea && oy >= rect.height * 0.25 && ox >= 24) {
+                    bestArea = area;
+                    bestEl = el;
+                }
+            }
+            if (bestEl) return bestEl;
+        }
+
         return null;
     }
 
@@ -1371,14 +1399,31 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             sourceEl.classList.add("is-dragging-source");
         }
 
+        function clearHoverClasses() {
+            root.querySelectorAll(".drag-over").forEach((n) => n.classList.remove("drag-over"));
+            root.querySelectorAll(".drag-blocked").forEach((n) => n.classList.remove("drag-blocked"));
+        }
+
         function updateHoverHighlights(clientX, clientY) {
-            const slotEl = findDropSlotAtPoint(clientX, clientY);
+            const ghostRect = ghostEl ? ghostEl.getBoundingClientRect() : null;
+            const slotEl = findDropSlot(clientX, clientY, ghostRect);
+
             if (hoveredSlotEl && hoveredSlotEl !== slotEl) {
                 hoveredSlotEl.classList.remove("drag-over");
+                hoveredSlotEl.classList.remove("drag-blocked");
             }
             hoveredSlotEl = slotEl;
+
             if (hoveredSlotEl) {
-                hoveredSlotEl.classList.add("drag-over");
+                const targetId = hoveredSlotEl.getAttribute("data-slot-id");
+                const targetOccupied = Boolean(root._matches[targetId]);
+                if (!fromSlotId && targetOccupied) {
+                    hoveredSlotEl.classList.remove("drag-over");
+                    hoveredSlotEl.classList.add("drag-blocked");
+                } else {
+                    hoveredSlotEl.classList.remove("drag-blocked");
+                    hoveredSlotEl.classList.add("drag-over");
+                }
             }
 
             const trayEl = root.querySelector("#royal-tray");
@@ -1399,7 +1444,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                 ghostEl.parentNode.removeChild(ghostEl);
             }
             sourceEl.classList.remove("is-dragging-source");
-            root.querySelectorAll(".drag-over").forEach((n) => n.classList.remove("drag-over"));
+            clearHoverClasses();
             root._activeDrag = null;
             root._cleanupDrag = null;
         }
@@ -1422,14 +1467,16 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
 
         function onPointerUp(upEvent) {
             const wasDragging = movedEnough;
-            const dropSlotEl = wasDragging ? findDropSlotAtPoint(upEvent.clientX, upEvent.clientY) : null;
+            const ghostRect = (wasDragging && ghostEl) ? ghostEl.getBoundingClientRect() : null;
+            const dropSlotEl = wasDragging ? findDropSlot(upEvent.clientX, upEvent.clientY, ghostRect) : null;
             const dropSlotId = dropSlotEl ? dropSlotEl.getAttribute("data-slot-id") : null;
+            const droppedOverTray = wasDragging && fromSlotId && !dropSlotId && isPointOverTray(upEvent.clientX, upEvent.clientY);
             cleanup();
 
             if (!wasDragging) {
-                // Pure Pick-and-Drop only: a quick click without dragging does not place the seal
+                // Pure Pick-and-Drop only: a quick click without dragging does not place or remove a seal
                 if (!fromSlotId) {
-                    root._hintToast = "✋ Pick up (hold) a Royal Name Seal and drag-drop it directly into a Drop Zone box!";
+                    root._hintToast = "✋ Pick up (hold) a Royal Name Seal and drag-drop it directly into an empty Drop Zone box!";
                     render();
                 }
                 return;
@@ -1437,10 +1484,12 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
 
             if (dropSlotId) {
                 placeCardInSlot(cardId, dropSlotId, fromSlotId);
-            } else if (fromSlotId) {
-                // Dragged out of a Drop Zone and released outside -> return seal to tray
+            } else if (droppedOverTray) {
+                // ONLY return a placed seal to the tray when explicitly dropped back on the Royal Name Seals tray!
                 removeCardFromSlot(fromSlotId);
             }
+            // If released in dead space (outside any Drop Zone and outside the tray),
+            // do NOTHING — the seal stays firmly locked where it was!
         }
 
         function onPointerCancel() {
@@ -1503,9 +1552,10 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             } else if (placedCard) {
                 socketInner = `
                     <div class="placed-seal"
+                         draggable="false"
                          data-card-id="${escapeHtml(placedCard.id)}"
                          data-from-slot="${escapeHtml(slot.id)}"
-                         title="Pick & drag to swap with another Drop Zone or drag out to return">
+                         title="Drag to swap with another Drop Zone, drag back to Royal Name Seals tray, or click ✕">
                         <div class="placed-seal-info">
                             <span style="font-size:15px;">🔱</span>
                             <div class="placed-seal-text">
@@ -1576,7 +1626,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                 <div class="tray-complete">
                     <div class="tray-complete-icon">🛡️</div>
                     <div class="tray-complete-title">All ${totalCount} Drop Zones Filled!</div>
-                    <div class="tray-complete-sub">Drag any seal to swap positions if needed, then click <strong>Submit Answers</strong> below to reveal Green &amp; Red results!</div>
+                    <div class="tray-complete-sub">Drag any placed seal to swap positions (or drop it here / click ✕ to move it back), then click <strong>Submit Answers</strong> below!</div>
                 </div>
             `;
         } else {
@@ -1584,8 +1634,9 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                 const card = cardMap[cid];
                 trayHtml += `
                     <div class="seal-card"
+                         draggable="false"
                          data-card-id="${escapeHtml(card.id)}"
-                         title="Pick up and drop directly into a Drop Zone on the left">
+                         title="Pick up and drop directly into an empty Drop Zone on the left">
                         <div class="seal-left">
                             <div class="wax-emblem">🔱</div>
                             <div class="seal-info">
@@ -1694,7 +1745,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         const submitBtn = root.querySelector("#btn-submit-lineage");
         if (submitBtn) submitBtn.onclick = handleSubmit;
 
-        // Quick-return button inside placed seals
+        // Explicit remove button inside placed seals
         root.querySelectorAll("[data-remove-slot]").forEach((btn) => {
             btn.addEventListener("pointerdown", (e) => e.stopPropagation());
             btn.onclick = (e) => {
@@ -1711,7 +1762,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             });
         });
 
-        // Pure Pointer Pick-and-Drop on already placed seals (swap or drag back out)
+        // Pure Pointer Pick-and-Drop on already placed seals (swap or explicitly drag back to tray)
         root.querySelectorAll(".placed-seal").forEach((el) => {
             const cardId = el.getAttribute("data-card-id");
             const fromSlotId = el.getAttribute("data-from-slot");
@@ -1721,10 +1772,11 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         });
     }
 
+    root._render = render;
     render();
 
     return () => {
-        if (typeof root._cleanupDrag === "function") {
+        if (!root.isConnected && typeof root._cleanupDrag === "function") {
             root._cleanupDrag();
         }
     };
@@ -1744,7 +1796,7 @@ def _has_components_v2():
 def _get_lineage_dnd_component():
     if _has_components_v2():
         return st.components.v2.component(
-            "swarajya_royal_lineage_match_v3",
+            "swarajya_royal_lineage_match_v4",
             html=LINEAGE_DND_HTML,
             css=LINEAGE_DND_CSS,
             js=LINEAGE_DND_JS,
@@ -3039,6 +3091,7 @@ def set_background(image_file):
 # --- INITIALIZE / RESET SESSION STATE ---
 def init_or_reset_state(keep_player=False):
     existing_player = st.session_state.get("player_name", "") if keep_player else ""
+    next_lineage_attempt = st.session_state.get("lineage_attempt", 0) + 1
 
     prefixes = (
         "guess_",
@@ -3060,7 +3113,7 @@ def init_or_reset_state(keep_player=False):
     st.session_state.player_name = existing_player
     st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
-    st.session_state.lineage_attempt = 0
+    st.session_state.lineage_attempt = next_lineage_attempt
     st.session_state.lineage_selected_seal = None
     st.session_state.show_score_panel = False
     st.session_state._trigger_open_sidebar = False
@@ -3640,21 +3693,11 @@ def render_lineage(chapter_key):
 
         result = dnd_component(
             data=payload,
-            default={"matches": dict(st.session_state[saved_key])},
-            key=f"lineage_match_v2_{st.session_state.get('lineage_attempt', 0)}",
-            on_matches_change=lambda: None,
+            key=f"lineage_match_v4_{st.session_state.get('lineage_attempt', 0)}",
             on_submitted_change=lambda: None,
         )
 
         if not is_submitted:
-            live_matches = _extract_v2_field(result, "matches", None)
-            if isinstance(live_matches, dict):
-                valid_ids = set(card_lookup.keys())
-                cleaned_live = {
-                    k: v for k, v in live_matches.items() if k in valid_ids and v in valid_ids
-                }
-                st.session_state[saved_key] = cleaned_live
-
             submitted_payload = _extract_v2_field(result, "submitted", None)
             if isinstance(submitted_payload, dict) and len(submitted_payload) == total_blanks:
                 _finalize_lineage_submission(chapter_key, submitted_payload, blanks)
