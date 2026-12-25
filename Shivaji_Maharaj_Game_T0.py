@@ -3,12 +3,18 @@ import streamlit.components.v1 as components
 import base64
 import html
 import os
+import random
 import re
 from datetime import datetime
 import time
 
 # Configure the page
-st.set_page_config(page_title="Swarajya Quest — Legend of Shivaji Maharaj", page_icon="🗡️", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="Swarajya Quest — Legend of Shivaji Maharaj",
+    page_icon="🗡️",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -111,45 +117,65 @@ questions = {
     ],
     "Lineage": [
         {
-            "q": "Analyze the royal family tree shown below. Identify the missing members and fill in their correct names in the corresponding fields (press Enter after each name).",
-            "type": "fill_in_the_blanks",
+            "q": "Analyze the royal family tree shown below. Drag and drop each Royal Name Seal onto its matching Family Tree crest (or tap a seal, then tap a crest on touchscreens).",
+            "type": "match_the_pair",
             "blanks": [
                 {
                     "id": "mother",
                     "label": "1. Labeled 'MOTHER'",
-                    "ans": ["jijabai", "jijau", "jijamata", "jija bai", "rajmata jijabai"],
+                    "slot_title": "MOTHER",
+                    "era_tag": "Generation I • Guiding Light",
+                    "pair_name": "Jijabai Bhosale",
+                    "pair_meta": "1598 – 1674",
+                    "ans": ["jijabai", "jijau", "jijamata", "jija bai", "rajmata jijabai", "jijabai bhosale"],
                     "hint": "Revered as Rajmata — the visionary mother who inspired the dream of Swarajya.",
                     "fact": "Rajmata Jijabai (1598–1674) shaped Shivaji Maharaj's character with stories from the Ramayana and Mahabharata and guided Swarajya's administration from Pune.",
                 },
                 {
                     "id": "brother",
                     "label": "2. Labeled 'BROTHER'",
-                    "ans": ["sambhaji bhosale", "sambhaji", "sambhaji shahaji", "sambhajiraje", "sambhaji raje"],
-                    "hint": "Shivaji Maharaj's elder brother — shares his name with Shivaji Maharaj's own eldest son!",
-                    "fact": "Sambhaji Bhosale (elder brother of Shivaji Maharaj) lived with Shahaji Raje in Bangalore and was martyred bravely during the siege of Kanakagiri in 1654.",
+                    "slot_title": "BROTHER",
+                    "era_tag": "Generation II • Elder Sibling",
+                    "pair_name": "Sambhaji Shahaji Bhosale",
+                    "pair_meta": "1623 – 1654",
+                    "ans": ["sambhaji bhosale", "sambhaji", "sambhaji shahaji", "sambhaji shahaji bhosale", "sambhajiraje", "sambhaji raje"],
+                    "hint": "Shivaji Maharaj's elder brother — shares his first name with Shivaji Maharaj's own eldest son and lived with Shahaji Raje in Bangalore!",
+                    "fact": "Sambhaji Shahaji Bhosale (1623–1654), elder brother of Shivaji Maharaj, lived with Shahaji Raje in Bangalore and was martyred bravely during the siege of Kanakagiri in 1654.",
                 },
                 {
                     "id": "wife3",
                     "label": "3. Labeled 'ANOTHER WIFE'",
+                    "slot_title": "ANOTHER WIFE",
+                    "era_tag": "Generation II • Royal Queen",
+                    "pair_name": "Putalabai Bhosale",
+                    "pair_meta": "Bhosale Royal Household",
                     "ans": [
-                        "putalabai", "putala bai", "putalaraje", "kashibai",
+                        "putalabai", "putala bai", "putalabai bhosale", "putalaraje", "kashibai",
                         "saguna bai", "sagunabai", "gunavanta bai", "gunavantabai",
                         "sakvar bai", "sakvarbai",
                     ],
-                    "hint": "One of Shivaji Maharaj's queens, such as Maharani Putalabai or Maharani Sakvarbai.",
-                    "fact": "Alongside Maharani Saibai and Maharani Soyarabai, queens such as Maharani Putalabai, Maharani Sakvarbai, and Maharani Kashibai were part of the royal Bhosale household.",
+                    "hint": "One of Shivaji Maharaj's devoted queens alongside Maharani Saibai and Maharani Soyarabai (such as Maharani Putalabai or Maharani Sakvarbai).",
+                    "fact": "Alongside Maharani Saibai and Maharani Soyarabai, queens such as Maharani Putalabai, Maharani Sakvarbai, and Maharani Kashibai were revered members of the royal Bhosale household.",
                 },
                 {
                     "id": "elder_son",
                     "label": "4. Labeled 'ELDER SON'",
-                    "ans": ["sambhaji maharaj", "sambhaji", "chhatrapati sambhaji", "sambhajiraje", "sambhaji raje"],
+                    "slot_title": "ELDER SON",
+                    "era_tag": "Generation III • Royal Heir",
+                    "pair_name": "Chhatrapati Sambhaji Maharaj",
+                    "pair_meta": "1657 – 1689",
+                    "ans": ["sambhaji maharaj", "sambhaji", "chhatrapati sambhaji", "chhatrapati sambhaji maharaj", "sambhajiraje", "sambhaji raje"],
                     "hint": "The second Chhatrapati of the Maratha Empire, renowned as a fearless warrior and Sanskrit scholar.",
                     "fact": "Chhatrapati Sambhaji Maharaj (1657–1689) was a brilliant scholar who authored 'Budhabhushanam' and fiercely defended Swarajya against the Mughal Empire.",
                 },
                 {
                     "id": "grandson",
                     "label": "5. Labeled 'SON OF ELDER SON'",
-                    "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "shahuraje", "shahu raje"],
+                    "slot_title": "SON OF ELDER SON",
+                    "era_tag": "Generation IV • Royal Grandson",
+                    "pair_name": "Chhatrapati Shahu Maharaj",
+                    "pair_meta": "1682 – 1749",
+                    "ans": ["shahu maharaj", "shahu", "chhatrapati shahu", "chhatrapati shahu maharaj", "shahuraje", "shahu raje"],
                     "hint": "The grandson of Shivaji Maharaj who later expanded the Maratha Empire across India; starts with 'Sh...'.",
                     "fact": "Chhatrapati Shahu Maharaj (1682–1749) led the Maratha confederacy from Satara during a period of remarkable expansion across the Indian subcontinent.",
                 },
@@ -299,7 +325,1137 @@ questions = {
 }
 
 
-# --- INTERACTIVE TIMELINE MILESTONES ---
+# --- CREATIVE ROYAL DRAG-AND-DROP MATCH-THE-PAIR COMPONENT (STREAMLIT COMPONENTS V2) ---
+LINEAGE_DND_HTML = """
+<div id="royal-match-root" class="royal-match-root">
+  <!-- Royal Bhosale Match-the-Pair Interactive Board -->
+</div>
+"""
+
+LINEAGE_DND_CSS = """
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.royal-match-root {
+    font-family: 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
+    color: #2c1a0a;
+    width: 100%;
+    padding: 4px 2px 8px 2px;
+}
+
+.arena-shell {
+    background: linear-gradient(180deg, #fffdf6 0%, #fff4d9 100%);
+    border: 3px solid #d4af37;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(122, 73, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.arena-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed #e2b857;
+}
+
+.arena-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.arena-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 900;
+    color: #7a2e00;
+    margin: 0;
+}
+
+.arena-tip {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6b4c22;
+    margin: 0;
+}
+
+.arena-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.match-counter {
+    background: #ffffff;
+    border: 2px solid #d4af37;
+    color: #8b0000;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(139, 0, 0, 0.08);
+}
+
+.ctrl-btn {
+    background: linear-gradient(180deg, #fff9e6 0%, #ffe6a8 100%);
+    border: 2px solid #c99626;
+    color: #6b3f00;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 2px 0 #a37412;
+}
+
+.ctrl-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+.ctrl-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #a37412;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(122, 73, 0, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff7a1a 0%, #e6a800 60%, #2eb85c 100%);
+    border-radius: 999px;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.selection-banner {
+    background: linear-gradient(90deg, #fff1d6 0%, #ffe0a8 50%, #fff1d6 100%);
+    border: 2px solid #ff8800;
+    color: #7a2e00;
+    border-radius: 12px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    animation: fadeSlideIn 0.2s ease;
+}
+
+.selection-banner.hidden {
+    display: none;
+}
+
+.selection-cancel {
+    background: #ffffff;
+    border: 1.5px solid #cc5200;
+    color: #cc5200;
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.arena-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 0.98fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.column-panel {
+    background: rgba(255, 255, 255, 0.72);
+    border: 2px solid #e6c677;
+    border-radius: 15px;
+    padding: 14px;
+}
+
+.col-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: #7a4900;
+    margin: 0 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eed494;
+}
+
+.col-badge {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #fff2cc;
+    color: #8a5200;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #d4af37;
+}
+
+.slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.slot-row {
+    background: linear-gradient(90deg, #fffdf8 0%, #fff7e3 100%);
+    border: 2px solid #dfc073;
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: minmax(145px, 0.92fr) auto minmax(165px, 1.15fr);
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    cursor: pointer;
+}
+
+.slot-row.drag-over {
+    border-color: #ff6600;
+    background: linear-gradient(90deg, #fff5e0 0%, #ffe6b8 100%);
+    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.25), 0 6px 14px rgba(204, 82, 0, 0.16);
+    transform: scale(1.015);
+}
+
+.slot-row.tap-target {
+    border-color: #ff8800;
+    box-shadow: 0 0 0 2px rgba(255, 136, 0, 0.22);
+}
+
+.slot-row.is-filled {
+    border-color: #c78b18;
+    background: linear-gradient(90deg, #fffbf0 0%, #fff0c7 100%);
+}
+
+.slot-row.missing-shake {
+    border-color: #cc0000 !important;
+    background: #fff0f0 !important;
+    animation: royalShake 0.42s ease;
+}
+
+.slot-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.slot-num {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #e09114 0%, #8a5200 100%);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(122, 73, 0, 0.35);
+    border: 2px solid #ffe49e;
+}
+
+.slot-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.slot-label {
+    font-size: 14px;
+    font-weight: 900;
+    color: #5a2500;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+}
+
+.slot-era {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8a6428;
+    margin-top: 2px;
+}
+
+.connector {
+    font-size: 16px;
+    color: #c89d42;
+    font-weight: 900;
+    transition: color 0.2s ease, transform 0.2s ease;
+    text-align: center;
+}
+
+.slot-row.is-filled .connector {
+    color: #cc5200;
+    transform: scale(1.15);
+}
+
+.drop-socket {
+    min-height: 52px;
+    border: 2px dashed #d6ae54;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 8px;
+    transition: all 0.18s ease;
+}
+
+.slot-row.drag-over .drop-socket {
+    border-color: #ff6600;
+    background: #fff9eb;
+}
+
+.slot-row.is-filled .drop-socket {
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 0;
+}
+
+.socket-placeholder {
+    font-size: 12px;
+    font-weight: 800;
+    color: #9e7a3c;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.placed-seal {
+    width: 100%;
+    background: linear-gradient(135deg, #8b1e00 0%, #c44700 55%, #d97a00 100%);
+    border: 2px solid #ffd470;
+    border-radius: 11px;
+    padding: 8px 10px;
+    color: #fffdf5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: grab;
+    box-shadow: 0 4px 10px rgba(139, 30, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    animation: snapIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.placed-seal:active {
+    cursor: grabbing;
+}
+
+.placed-seal.is-selected {
+    box-shadow: 0 0 0 3px #ff9900, 0 6px 14px rgba(139, 30, 0, 0.35);
+}
+
+.placed-seal-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.placed-seal-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.placed-seal-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.placed-seal-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffe8a8;
+    margin-top: 1px;
+}
+
+.remove-btn {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 232, 168, 0.85);
+    background: rgba(61, 14, 0, 0.45);
+    color: #fff6d6;
+    font-weight: 900;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.remove-btn:hover {
+    background: #8b0000;
+    transform: scale(1.1);
+}
+
+.tray-zone {
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px;
+    border-radius: 12px;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tray-zone.drag-over {
+    background: rgba(255, 179, 71, 0.18);
+    box-shadow: inset 0 0 0 2px #ff8800;
+}
+
+.seal-card {
+    background: linear-gradient(135deg, #fffaf0 0%, #ffebbd 100%);
+    border: 2.5px solid #c98a1c;
+    border-radius: 13px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: grab;
+    box-shadow: 0 4px 0 #9b6408, 0 5px 12px rgba(122, 73, 0, 0.16);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.seal-card:hover {
+    transform: translateY(-2px) rotate(-0.4deg);
+    border-color: #e65c00;
+    box-shadow: 0 6px 0 #9b6408, 0 10px 18px rgba(180, 90, 0, 0.22);
+}
+
+.seal-card:active {
+    cursor: grabbing;
+}
+
+.seal-card.dragging {
+    opacity: 0.45;
+    transform: scale(0.97);
+}
+
+.seal-card.is-selected {
+    border-color: #ff5500;
+    background: linear-gradient(135deg, #fff3d6 0%, #ffd580 100%);
+    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.35), 0 5px 0 #b34700;
+    transform: translateY(-2px);
+}
+
+.seal-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wax-emblem {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff8533, #8b1e00);
+    border: 2px solid #ffd470;
+    color: #fff6d1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 6px rgba(139, 30, 0, 0.32);
+}
+
+.seal-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.seal-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 900;
+    color: #4d1f00;
+    line-height: 1.25;
+}
+
+.seal-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a5610;
+    margin-top: 2px;
+}
+
+.drag-grip {
+    font-size: 16px;
+    font-weight: 900;
+    color: #b07d24;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+}
+
+.tray-complete {
+    background: linear-gradient(180deg, #f0fff4 0%, #d8f8e1 100%);
+    border: 2.5px dashed #2eb85c;
+    border-radius: 14px;
+    padding: 26px 16px;
+    text-align: center;
+    color: #0b6623;
+    animation: fadeSlideIn 0.25s ease;
+}
+
+.tray-complete-icon {
+    font-size: 34px;
+    margin-bottom: 6px;
+}
+
+.tray-complete-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.tray-complete-sub {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f6b34;
+}
+
+.alert-banner {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fff0f0;
+    border: 2px solid #cc0000;
+    color: #990000;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: none;
+}
+
+.alert-banner.visible {
+    display: block;
+    animation: fadeSlideIn 0.2s ease;
+}
+
+.submit-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.submit-royal-btn {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 13px;
+    border: 2px solid #993300;
+    background: linear-gradient(180deg, #ff7a1a 0%, #d94800 100%);
+    color: #ffffff;
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #7a2600, 0 8px 16px rgba(153, 51, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.submit-royal-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+}
+
+.submit-royal-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #7a2600;
+}
+
+.submit-royal-btn.ready-glow {
+    background: linear-gradient(180deg, #2eb85c 0%, #007a29 100%);
+    border-color: #005c1f;
+    box-shadow: 0 4px 0 #004718, 0 8px 20px rgba(0, 122, 41, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+@keyframes snapIn {
+    0% { transform: scale(0.88); opacity: 0.5; }
+    70% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes royalShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+@media (max-width: 820px) {
+    .arena-grid {
+        grid-template-columns: 1fr;
+    }
+    .slot-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    .connector {
+        display: none;
+    }
+    .tray-zone {
+        min-height: 120px;
+    }
+}
+"""
+
+LINEAGE_DND_JS = """
+export default function ({ parentElement, data, setStateValue, setTriggerValue }) {
+    const root = parentElement.querySelector("#royal-match-root");
+    if (!root || !data) return;
+
+    const slots = Array.isArray(data.slots) ? data.slots : [];
+    const cards = Array.isArray(data.cards) ? data.cards : [];
+    const cardMap = {};
+    cards.forEach((c) => { cardMap[c.id] = c; });
+
+    const attemptId = data.attempt_id || 0;
+    const incomingMatches = (data.initial_matches && typeof data.initial_matches === "object")
+        ? { ...data.initial_matches }
+        : {};
+
+    function sameMatches(a, b) {
+        const ka = Object.keys(a || {}).sort();
+        const kb = Object.keys(b || {}).sort();
+        if (ka.length !== kb.length) return false;
+        for (let i = 0; i < ka.length; i++) {
+            if (ka[i] !== kb[i] || a[ka[i]] !== b[kb[i]]) return false;
+        }
+        return true;
+    }
+
+    // Avoid jarring DOM rebuilds when Streamlit echoes back our own latest state
+    if (
+        root._initialized &&
+        root._attemptId === attemptId &&
+        (root._isDragging || sameMatches(root._matches, incomingMatches))
+    ) {
+        return;
+    }
+
+    root._attemptId = attemptId;
+    root._matches = { ...incomingMatches };
+    root._selected = null; // { cardId, fromSlotId }
+    root._dragPayload = null;
+    root._isDragging = false;
+    root._missingSlotIds = [];
+    root._alertMessage = "";
+
+    const defaultOrder = Array.isArray(data.card_order) && data.card_order.length === cards.length
+        ? [...data.card_order]
+        : cards.map((c) => c.id);
+    if (!root._cardOrder || root._cardOrderAttempt !== attemptId) {
+        root._cardOrder = defaultOrder;
+        root._cardOrderAttempt = attemptId;
+    }
+    root._initialized = true;
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function getPlacedCardIds() {
+        return new Set(Object.values(root._matches));
+    }
+
+    function findSlotByCard(cardId) {
+        for (const [slotId, cid] of Object.entries(root._matches)) {
+            if (cid === cardId) return slotId;
+        }
+        return null;
+    }
+
+    function syncMatchesToPython() {
+        setStateValue("matches", { ...root._matches });
+    }
+
+    function placeCardInSlot(cardId, targetSlotId, fromSlotId) {
+        if (!cardMap[cardId]) return;
+        const sourceSlot = fromSlotId || findSlotByCard(cardId);
+        const existingInTarget = root._matches[targetSlotId];
+
+        if (sourceSlot === targetSlotId) {
+            root._selected = null;
+            render();
+            return;
+        }
+
+        if (sourceSlot) {
+            delete root._matches[sourceSlot];
+        }
+
+        // Swap smoothly if dragging/moving between two occupied slots
+        if (existingInTarget && sourceSlot) {
+            root._matches[sourceSlot] = existingInTarget;
+        }
+
+        root._matches[targetSlotId] = cardId;
+        root._selected = null;
+        root._missingSlotIds = [];
+        root._alertMessage = "";
+        render();
+        syncMatchesToPython();
+    }
+
+    function removeCardFromSlot(slotId) {
+        if (root._matches[slotId]) {
+            delete root._matches[slotId];
+            root._selected = null;
+            root._missingSlotIds = [];
+            root._alertMessage = "";
+            render();
+            syncMatchesToPython();
+        }
+    }
+
+    function shuffleUnplaced() {
+        const arr = [...root._cardOrder];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+        }
+        root._cardOrder = arr;
+        root._selected = null;
+        render();
+    }
+
+    function clearAllMatches() {
+        if (Object.keys(root._matches).length === 0) return;
+        root._matches = {};
+        root._selected = null;
+        root._missingSlotIds = [];
+        root._alertMessage = "";
+        render();
+        syncMatchesToPython();
+    }
+
+    function handleSubmit() {
+        const missing = slots.filter((s) => !root._matches[s.id]);
+        if (missing.length > 0) {
+            root._missingSlotIds = missing.map((s) => s.id);
+            const labels = missing.map((s) => `#${s.num} (${s.slot_title})`).join(", ");
+            root._alertMessage = `⚠️ Please match all ${slots.length} Royal Family Tree crests before sealing! Still open: ${labels}`;
+            render();
+            return;
+        }
+        root._missingSlotIds = [];
+        root._alertMessage = "";
+        const finalMatches = { ...root._matches };
+        setStateValue("matches", finalMatches);
+        setTriggerValue("submitted", finalMatches);
+    }
+
+    function render() {
+        const placedIds = getPlacedCardIds();
+        const matchedCount = Object.keys(root._matches).length;
+        const totalCount = slots.length;
+        const pct = totalCount ? Math.round((matchedCount / totalCount) * 100) : 0;
+        const allMatched = matchedCount === totalCount && totalCount > 0;
+
+        const selectedCard = root._selected ? cardMap[root._selected.cardId] : null;
+        const unplacedIds = root._cardOrder.filter((cid) => !placedIds.has(cid) && cardMap[cid]);
+
+        let slotsHtml = "";
+        slots.forEach((slot) => {
+            const placedCardId = root._matches[slot.id];
+            const placedCard = placedCardId ? cardMap[placedCardId] : null;
+            const isMissing = root._missingSlotIds.includes(slot.id);
+            const isTapTarget = Boolean(root._selected && (!root._selected.fromSlotId || root._selected.fromSlotId !== slot.id));
+            const isSelectedPlaced = Boolean(root._selected && root._selected.fromSlotId === slot.id);
+
+            const rowClasses = [
+                "slot-row",
+                placedCard ? "is-filled" : "",
+                isMissing ? "missing-shake" : "",
+                isTapTarget ? "tap-target" : "",
+            ].filter(Boolean).join(" ");
+
+            let socketInner = "";
+            if (placedCard) {
+                socketInner = `
+                    <div class="placed-seal ${isSelectedPlaced ? "is-selected" : ""}"
+                         draggable="true"
+                         data-card-id="${escapeHtml(placedCard.id)}"
+                         data-from-slot="${escapeHtml(slot.id)}"
+                         title="Drag to swap with another crest or drag back to tray">
+                        <div class="placed-seal-info">
+                            <span style="font-size:15px;">🔱</span>
+                            <div class="placed-seal-text">
+                                <span class="placed-seal-name">${escapeHtml(placedCard.name)}</span>
+                                <span class="placed-seal-meta">${escapeHtml(placedCard.meta)}</span>
+                            </div>
+                        </div>
+                        <button type="button"
+                                class="remove-btn"
+                                data-remove-slot="${escapeHtml(slot.id)}"
+                                title="Return seal to tray">✕</button>
+                    </div>
+                `;
+            } else {
+                const promptText = root._selected
+                    ? "Tap here to place selected seal"
+                    : "Drop Royal Seal here";
+                socketInner = `<div class="socket-placeholder">${promptText}</div>`;
+            }
+
+            slotsHtml += `
+                <div class="${rowClasses}" data-slot-id="${escapeHtml(slot.id)}">
+                    <div class="slot-meta">
+                        <div class="slot-num">${slot.num}</div>
+                        <div class="slot-text">
+                            <div class="slot-label">${escapeHtml(slot.slot_title)}</div>
+                            <div class="slot-era">${escapeHtml(slot.era_tag)}</div>
+                        </div>
+                    </div>
+                    <div class="connector">${placedCard ? "🔗" : "➔"}</div>
+                    <div class="drop-socket">${socketInner}</div>
+                </div>
+            `;
+        });
+
+        let trayHtml = "";
+        if (unplacedIds.length === 0) {
+            trayHtml = `
+                <div class="tray-complete">
+                    <div class="tray-complete-icon">🏆</div>
+                    <div class="tray-complete-title">All ${totalCount} Royal Seals Placed!</div>
+                    <div class="tray-complete-sub">Review your pairs on the left, swap any seals if needed, then click the button below to seal your answers.</div>
+                </div>
+            `;
+        } else {
+            unplacedIds.forEach((cid) => {
+                const card = cardMap[cid];
+                const isSelected = Boolean(root._selected && root._selected.cardId === cid && !root._selected.fromSlotId);
+                trayHtml += `
+                    <div class="seal-card ${isSelected ? "is-selected" : ""}"
+                         draggable="true"
+                         data-card-id="${escapeHtml(card.id)}"
+                         title="Drag onto a Family Tree crest or tap to select">
+                        <div class="seal-left">
+                            <div class="wax-emblem">🔱</div>
+                            <div class="seal-info">
+                                <div class="seal-name">${escapeHtml(card.name)}</div>
+                                <div class="seal-meta">${escapeHtml(card.meta)}</div>
+                            </div>
+                        </div>
+                        <div class="drag-grip">⋮⋮</div>
+                    </div>
+                `;
+            });
+        }
+
+        root.innerHTML = `
+            <div class="arena-shell">
+                <div class="arena-header">
+                    <div class="arena-title-wrap">
+                        <div class="arena-title">🏰 Royal Bhosale Match-the-Pair Board</div>
+                        <div class="arena-tip">Drag a Royal Seal onto a Family Tree crest — or tap a seal, then tap a crest!</div>
+                    </div>
+                    <div class="arena-controls">
+                        <span class="match-counter">Matched: ${matchedCount} / ${totalCount}</span>
+                        <button type="button" class="ctrl-btn" id="btn-shuffle">🔀 Shuffle Seals</button>
+                        <button type="button" class="ctrl-btn" id="btn-clear">↩️ Clear All</button>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%;"></div>
+                </div>
+
+                <div class="selection-banner ${selectedCard ? "" : "hidden"}">
+                    <span>✨ Selected Seal: <strong>${selectedCard ? escapeHtml(selectedCard.name) : ""}</strong> — Tap any Family Tree crest on the left to place or swap!</span>
+                    <button type="button" class="selection-cancel" id="btn-cancel-select">Cancel</button>
+                </div>
+
+                <div class="arena-grid">
+                    <div class="column-panel">
+                        <div class="col-heading">
+                            <span>🌳 Family Tree Crests</span>
+                            <span class="col-badge">Drop Zones</span>
+                        </div>
+                        <div class="slots-list">
+                            ${slotsHtml}
+                        </div>
+                    </div>
+
+                    <div class="column-panel">
+                        <div class="col-heading">
+                            <span>🪙 Royal Name Seals</span>
+                            <span class="col-badge">${unplacedIds.length} Remaining</span>
+                        </div>
+                        <div class="tray-zone" id="royal-tray">
+                            ${trayHtml}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-banner ${root._alertMessage ? "visible" : ""}">
+                    ${escapeHtml(root._alertMessage)}
+                </div>
+
+                <div class="submit-row">
+                    <button type="button"
+                            class="submit-royal-btn ${allMatched ? "ready-glow" : ""}"
+                            id="btn-submit-lineage">
+                        ${allMatched ? "⚔️ Seal & Check All 5 Royal Matches!" : `⚔️ Seal Royal Matches (${matchedCount}/${totalCount} Placed)`}
+                    </button>
+                </div>
+            </div>
+        `;
+
+        bindEvents();
+    }
+
+    function bindEvents() {
+        const shuffleBtn = root.querySelector("#btn-shuffle");
+        if (shuffleBtn) shuffleBtn.onclick = shuffleUnplaced;
+
+        const clearBtn = root.querySelector("#btn-clear");
+        if (clearBtn) clearBtn.onclick = clearAllMatches;
+
+        const cancelBtn = root.querySelector("#btn-cancel-select");
+        if (cancelBtn) {
+            cancelBtn.onclick = () => {
+                root._selected = null;
+                render();
+            };
+        }
+
+        const submitBtn = root.querySelector("#btn-submit-lineage");
+        if (submitBtn) submitBtn.onclick = handleSubmit;
+
+        // Remove buttons inside placed seals
+        root.querySelectorAll("[data-remove-slot]").forEach((btn) => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                removeCardFromSlot(btn.getAttribute("data-remove-slot"));
+            };
+        });
+
+        // Draggable cards in tray
+        root.querySelectorAll(".seal-card").forEach((el) => {
+            const cardId = el.getAttribute("data-card-id");
+            el.addEventListener("dragstart", (e) => {
+                root._isDragging = true;
+                root._dragPayload = { cardId, fromSlotId: null };
+                el.classList.add("dragging");
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", JSON.stringify(root._dragPayload));
+                }
+            });
+            el.addEventListener("dragend", () => {
+                root._isDragging = false;
+                root._dragPayload = null;
+                el.classList.remove("dragging");
+                root.querySelectorAll(".drag-over").forEach((node) => node.classList.remove("drag-over"));
+            });
+            el.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (root._selected && root._selected.cardId === cardId && !root._selected.fromSlotId) {
+                    root._selected = null;
+                } else {
+                    root._selected = { cardId, fromSlotId: null };
+                }
+                render();
+            });
+        });
+
+        // Draggable placed seals (drag to swap or return to tray)
+        root.querySelectorAll(".placed-seal").forEach((el) => {
+            const cardId = el.getAttribute("data-card-id");
+            const fromSlotId = el.getAttribute("data-from-slot");
+            el.addEventListener("dragstart", (e) => {
+                root._isDragging = true;
+                root._dragPayload = { cardId, fromSlotId };
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", JSON.stringify(root._dragPayload));
+                }
+            });
+            el.addEventListener("dragend", () => {
+                root._isDragging = false;
+                root._dragPayload = null;
+                root.querySelectorAll(".drag-over").forEach((node) => node.classList.remove("drag-over"));
+            });
+        });
+
+        // Drop zones (Left Family Tree crests)
+        root.querySelectorAll(".slot-row").forEach((slotEl) => {
+            const slotId = slotEl.getAttribute("data-slot-id");
+
+            slotEl.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+                slotEl.classList.add("drag-over");
+            });
+
+            slotEl.addEventListener("dragleave", (e) => {
+                if (!slotEl.contains(e.relatedTarget)) {
+                    slotEl.classList.remove("drag-over");
+                }
+            });
+
+            slotEl.addEventListener("drop", (e) => {
+                e.preventDefault();
+                slotEl.classList.remove("drag-over");
+                root._isDragging = false;
+                let payload = root._dragPayload;
+                if (!payload && e.dataTransfer) {
+                    try {
+                        payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+                    } catch (_) {}
+                }
+                root._dragPayload = null;
+                if (payload && payload.cardId) {
+                    placeCardInSlot(payload.cardId, slotId, payload.fromSlotId);
+                }
+            });
+
+            slotEl.addEventListener("click", () => {
+                if (root._selected) {
+                    placeCardInSlot(root._selected.cardId, slotId, root._selected.fromSlotId);
+                } else if (root._matches[slotId]) {
+                    root._selected = { cardId: root._matches[slotId], fromSlotId: slotId };
+                    render();
+                }
+            });
+        });
+
+        // Tray drop zone (drag a placed seal back to tray)
+        const trayEl = root.querySelector("#royal-tray");
+        if (trayEl) {
+            trayEl.addEventListener("dragover", (e) => {
+                if (root._dragPayload && root._dragPayload.fromSlotId) {
+                    e.preventDefault();
+                    trayEl.classList.add("drag-over");
+                }
+            });
+            trayEl.addEventListener("dragleave", (e) => {
+                if (!trayEl.contains(e.relatedTarget)) {
+                    trayEl.classList.remove("drag-over");
+                }
+            });
+            trayEl.addEventListener("drop", (e) => {
+                e.preventDefault();
+                trayEl.classList.remove("drag-over");
+                root._isDragging = false;
+                const payload = root._dragPayload;
+                root._dragPayload = null;
+                if (payload && payload.fromSlotId) {
+                    removeCardFromSlot(payload.fromSlotId);
+                }
+            });
+            trayEl.addEventListener("click", () => {
+                if (root._selected && root._selected.fromSlotId) {
+                    removeCardFromSlot(root._selected.fromSlotId);
+                }
+            });
+        }
+    }
+
+    render();
+}
+"""
+
+
+def _has_components_v2():
+    return (
+        hasattr(st, "components")
+        and hasattr(st.components, "v2")
+        and hasattr(st.components.v2, "component")
+    )
+
+
+@st.cache_resource
+def _get_lineage_dnd_component():
+    if _has_components_v2():
+        return st.components.v2.component(
+            "swarajya_royal_lineage_match_v2",
+            html=LINEAGE_DND_HTML,
+            css=LINEAGE_DND_CSS,
+            js=LINEAGE_DND_JS,
+            isolate_styles=True,
+        )
+    return None
+
+
+def _extract_v2_field(result, field_name, default=None):
+    if result is None:
+        return default
+    if hasattr(result, field_name):
+        val = getattr(result, field_name)
+        return default if val is None else val
+    if isinstance(result, dict):
+        val = result.get(field_name)
+        return default if val is None else val
+    try:
+        val = result[field_name]
+        return default if val is None else val
+    except Exception:
+        return default
+
+
+def _ensure_lineage_card_order():
+    blanks = questions["Lineage"][0]["blanks"]
+    valid_ids = [b["id"] for b in blanks]
+    order = st.session_state.get("lineage_card_order")
+    if not order or set(order) != set(valid_ids):
+        shuffled = list(valid_ids)
+        random.shuffle(shuffled)
+        # Avoid matching the exact identity order so the puzzle always feels shuffled
+        if shuffled == valid_ids and len(shuffled) > 1:
+            shuffled.append(shuffled.pop(0))
+        st.session_state.lineage_card_order = shuffled
+    return st.session_state.lineage_card_order
+
+
 # --- INTERACTIVE TIMELINE MILESTONES ---
 TIMELINE_EVENTS = [
     {
@@ -339,7 +1495,7 @@ TIMELINE_EVENTS = [
         "title": "Fateh Khan Incident (Battle of Purandar)",
         "icon": "🛡️",
         "place": "Purandar & Shirwal, Pune (Aug 1648)",
-        "summary": "When Adil Shah sent General Fateh Khan with a large army to crush the young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort using brilliant guerrilla tactics. Simultaneously, he tactfully wrote to Mughal Prince Murad Baksh, offering a strategic alliance to pressure the Adilshahi Sultanate into releasing his father, Shahaji Raje.",
+        "summary": "When Adil Shah sent General Fateh Khan with a large army to crush young Swarajya, 18-year-old Shivaji Maharaj defended Purandar Fort with brilliant guerrilla tactics, recaptured Subhanmangal, and routed Fateh Khan's forces.",
         "lesson": "Knowing your terrain and acting decisively can overcome a much larger force.",
     },
     {
@@ -355,32 +1511,32 @@ TIMELINE_EVENTS = [
         "title": "Afzal Khan Vadh (Battle of Pratapgad)",
         "icon": "⚔️",
         "place": "Pratapgad Fort, Satara (10 Nov 1659)",
-        "summary": "Facing the massive Adil Shahi army led by Afzal Khan and recognizing that his Mavalas were outnumbered in open warfare, Chhatrapati Shivaji Maharaj turned a numerical disadvantage into a masterstroke of strategy. Instead of risking his men against a massive army, he neutralized the enemy's strength by orchestrating a high-stakes, one-on-one encounter with Afzal Khan—proving that sharp strategy and personal courage can outweigh brute force.",
-        "lesson": "Sharp strategy and personal courage can outweigh brute force.",
+        "summary": "Facing the massive Adil Shahi army led by Afzal Khan, Shivaji Maharaj anticipated treachery during their meeting at Pratapgad, defeated Afzal Khan with his Wagh Nakh, and swiftly captured enemy forts across the region.",
+        "lesson": "Stay calm under pressure, prepare for the unexpected, and plan two steps ahead.",
     },
     {
         "year": "1660",
         "title": "Battle of Pawankhind",
         "icon": "🗡️",
         "place": "Ghodkhind (Pawankhind), Kolhapur (13 July 1660)",
-        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande, Rayaji, and 300 brave Mavalas defeated thousands of Adilshahi soldiers in Ghodkhind until cannon fire signaled Maharaj's safe arrival.",
-        "lesson": "True devotion of Shiva Kashid and brave Mavalas towards Maharaj.",
+        "summary": "Breaking out of Siddi Jauhar's siege of Panhala in pouring rain, Shivaji Maharaj marched toward Vishalgad while Baji Prabhu Deshpande and 300 brave Mavalas held off thousands of pursuers in the narrow pass until cannon fire signaled Maharaj's safe arrival.",
+        "lesson": "True devotion to duty turns a narrow mountain pass into eternal glory.",
     },
     {
         "year": "1663",
-        "title": "Shaista Khan Raid at Lal Mahal",
+        "title": "Surgical Strike on Shaista Khan at Lal Mahal",
         "icon": "🌙",
         "place": "Lal Mahal, Pune (5 April 1663)",
-        "summary": "Surrounded by a vast Mughal army inside Pune's Lal Mahal, General Shaista Khan believed himself untouchable—until Chhatrapati Shivaji Maharaj struck under the cover of night. The audacious raid cost Shaista Khan three of his fingers and shattered his resolve, ensuring he would never again dare to challenge Swarajya.",
-        "lesson": "Boldness and stealth can stun a mighty opponent.",
+        "summary": "With Mughal general Shaista Khan occupying Pune's Lal Mahal alongside a vast army, Shivaji Maharaj led a daring covert night raid into his own childhood home—severing three of Shaista Khan's fingers as the terrified general escaped through a window and fled Pune.",
+        "lesson": "Boldness, stealth, and intimate knowledge of home ground can stun a mighty opponent.",
     },
     {
         "year": "Jan 1664",
         "title": "Surat chi Loot (First Sack of Surat)",
         "icon": "💰",
         "place": "Surat, Gujarat (5–8 Jan 1664)",
-        "summary": "The Surat campaign was never about plunder; it was about reclaiming the wealth that rightfully belonged to Swarajya.",
-        "lesson": "Strategic recovery of resources strengthens the foundation of Swarajya.",
+        "summary": "To recover the heavy losses inflicted by Mughal raids on Swarajya, Shivaji Maharaj marched swiftly with 4,000 cavalry to Surat—the richest Mughal port—and seized vast treasury wealth to strengthen Maratha forts and armies while sparing ordinary citizens and places of worship.",
+        "lesson": "Striking an adversary's economic strength can shift the balance of power.",
     },
     {
         "year": "23 Jan 1664",
@@ -396,7 +1552,7 @@ TIMELINE_EVENTS = [
         "icon": "📜",
         "place": "Purandar Fort, Pune (11 June 1665)",
         "summary": "Surrounded by Mirza Raja Jai Singh's massive Mughal army and seeking to protect his people and soldiers from devastation, Shivaji Maharaj signed a strategic peace treaty—temporarily ceding 23 forts to preserve Swarajya's core strength for future recovery.",
-        "lesson": "दहा पावलं पुढे जायला, एक पाऊल मागे टाकावं लागतं.",
+        "lesson": "Knowing when to step back tactically preserves the strength to win the long game.",
     },
     {
         "year": "1666",
@@ -420,11 +1576,10 @@ TIMELINE_EVENTS = [
         "icon": "👑",
         "place": "Raigad Fort, Maharashtra (6 June 1674)",
         "summary": "On June 6, 1674, Shivaji Maharaj was crowned Chhatrapati at Raigad Fort, formally inaugurating a sovereign Hindavi Swarajya with an Ashtapradhan council of eight ministers, fair justice, and a powerful navy.",
-        "lesson": "This was a very big moment for Swarajya.",
+        "lesson": "True sovereignty is built on institutions, justice, and service to every citizen.",
     },
 ]
 
-# End of Timelines
 
 # --- WARRIOR RANK & PROGRESS HELPERS ---
 def get_progress_stats():
@@ -972,6 +2127,54 @@ def set_background(image_file):
             .lore-box strong {
                 color: #8a5200;
             }
+            .match-result-card {
+                border-radius: 14px;
+                padding: 14px 16px;
+                margin-bottom: 12px;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            }
+            .match-result-card.ok {
+                background: linear-gradient(90deg, #f0fff4 0%, #e6ffed 100%);
+                border: 2px solid #2eb85c;
+            }
+            .match-result-card.wrong {
+                background: linear-gradient(90deg, #fff5f5 0%, #ffe8e8 100%);
+                border: 2px solid #d93025;
+            }
+            .match-result-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 6px;
+            }
+            .match-result-pair {
+                font-family: Georgia, 'Times New Roman', serif;
+                font-size: 17px;
+                font-weight: 900;
+                color: #2c1a0a;
+            }
+            .match-result-badge {
+                font-size: 13px;
+                font-weight: 900;
+                padding: 4px 11px;
+                border-radius: 999px;
+            }
+            .match-result-badge.ok {
+                background: #2eb85c;
+                color: #ffffff;
+            }
+            .match-result-badge.wrong {
+                background: #cc0000;
+                color: #ffffff;
+            }
+            .match-result-detail {
+                font-size: 14.5px;
+                color: #444;
+                margin-bottom: 4px;
+                font-weight: 600;
+            }
             .oath-scroll-card {
                 background: linear-gradient(180deg, #fffaf0 0%, #fcecc9 100%);
                 border: 6px double #b30000;
@@ -1517,6 +2720,7 @@ def init_or_reset_state(keep_player=False):
         "Torna_",
         "Oath_",
         "Lineage_",
+        "lineage_",
         "Weapons_",
         "weapon_form_",
         "streak_",
@@ -1529,6 +2733,8 @@ def init_or_reset_state(keep_player=False):
     st.session_state.player_name = existing_player
     st.session_state.current_page = "Level_Menu" if existing_player else "Introduction"
     st.session_state.weapon_guess_index = 0
+    st.session_state.lineage_attempt = 0
+    st.session_state.lineage_selected_seal = None
     st.session_state.show_score_panel = False
     st.session_state._trigger_open_sidebar = False
     st.session_state.pop("_pending_toast", None)
@@ -1536,6 +2742,8 @@ def init_or_reset_state(keep_player=False):
     for chapter in questions.keys():
         st.session_state[f"{chapter}_submitted"] = False
         st.session_state[f"{chapter}_check_unattempted"] = False
+
+    _ensure_lineage_card_order()
 
 
 # Ensure global safeguards exist
@@ -1545,6 +2753,9 @@ if "initialized" not in st.session_state or "current_page" not in st.session_sta
 
 if "weapon_guess_index" not in st.session_state:
     st.session_state.weapon_guess_index = 0
+
+if "lineage_attempt" not in st.session_state:
+    st.session_state.lineage_attempt = 0
 
 
 # --- CALLBACK FUNCTIONS ---
@@ -1568,6 +2779,10 @@ def retry_chapter(chapter_key):
         for blank in questions["Lineage"][0]["blanks"]:
             st.session_state.pop(f"ch_{blank['id']}", None)
             st.session_state.pop(f"ch_{blank['id']}_locked", None)
+        st.session_state.lineage_attempt = st.session_state.get("lineage_attempt", 0) + 1
+        st.session_state.lineage_selected_seal = None
+        st.session_state.pop("lineage_card_order", None)
+        _ensure_lineage_card_order()
     elif chapter_key == "Oath":
         st.session_state.pop(f"{chapter_key}_input", None)
         st.session_state.pop(f"{chapter_key}_answer", None)
@@ -1939,22 +3154,103 @@ def render_weapon_guess(chapter_key):
             st.rerun()
 
 
-# --- LINEAGE LEVEL RENDERER (INSTANT FEEDBACK + HINTS + LORE + REVIEW SHEET) ---
+# --- LINEAGE LEVEL RENDERER (CREATIVE DRAG-AND-DROP MATCH THE PAIR + TOUCH FALLBACK) ---
+def _finalize_lineage_submission(chapter_key, submitted_matches, blanks):
+    valid_ids = {b["id"] for b in blanks}
+    cleaned = {
+        slot_id: card_id
+        for slot_id, card_id in (submitted_matches or {}).items()
+        if slot_id in valid_ids and card_id in valid_ids
+    }
+    st.session_state[f"{chapter_key}_saved_answers"] = cleaned
+    score = sum(1 for b in blanks if cleaned.get(b["id"]) == b["id"])
+    st.session_state.scores[chapter_key] = score
+    st.session_state[f"{chapter_key}_check_unattempted"] = False
+    st.session_state[f"{chapter_key}_submitted"] = True
+    check_rank_up_toast()
+
+
+def _render_lineage_tap_fallback(chapter_key, blanks):
+    """Graceful interactive Tap-to-Match fallback for older Streamlit versions without components.v2."""
+    saved_key = f"{chapter_key}_saved_answers"
+    saved_matches = st.session_state[saved_key]
+    card_order = _ensure_lineage_card_order()
+    card_lookup = {b["id"]: b for b in blanks}
+    selected_seal = st.session_state.get("lineage_selected_seal")
+
+    st.info(
+        "🪙 **Interactive Match-the-Pair Mode:** Tap a Royal Name Seal on the right, then tap its matching Family Tree Crest on the left! "
+        "*(Upgrade to Streamlit 1.50+ to enable full Drag-and-Drop.)*"
+    )
+
+    if selected_seal and selected_seal in card_lookup:
+        st.success(f"✨ Selected Seal: **{card_lookup[selected_seal]['pair_name']}** — now tap a Family Tree crest on the left!")
+
+    col_left, col_right = st.columns([1.25, 1])
+
+    with col_left:
+        st.markdown("#### 🌳 Family Tree Crests")
+        for idx, blank in enumerate(blanks, start=1):
+            slot_id = blank["id"]
+            placed_id = saved_matches.get(slot_id)
+            placed_text = f"🔱 {card_lookup[placed_id]['pair_name']}" if placed_id in card_lookup else "⬜ Tap to place seal"
+            btn_col, clr_col = st.columns([5, 1], vertical_alignment="center")
+            with btn_col:
+                if st.button(
+                    f"{idx}. {blank['slot_title']}  ➔  {placed_text}",
+                    key=f"fb_slot_{slot_id}",
+                    width="stretch",
+                ):
+                    if selected_seal:
+                        # Remove from any previous slot first
+                        for k, v in list(saved_matches.items()):
+                            if v == selected_seal:
+                                del saved_matches[k]
+                        saved_matches[slot_id] = selected_seal
+                        st.session_state.lineage_selected_seal = None
+                        st.rerun()
+            with clr_col:
+                if placed_id and st.button("✕", key=f"fb_clr_{slot_id}", width="stretch"):
+                    del saved_matches[slot_id]
+                    st.rerun()
+
+    with col_right:
+        st.markdown("#### 🪙 Royal Name Seals")
+        placed_set = set(saved_matches.values())
+        remaining = [cid for cid in card_order if cid not in placed_set]
+        if not remaining:
+            st.success("🏆 All 5 Royal Seals placed! Click below to submit.")
+        else:
+            for cid in remaining:
+                c = card_lookup[cid]
+                is_sel = selected_seal == cid
+                label = f"{'✅ ' if is_sel else '🔱 '}{c['pair_name']} ({c['pair_meta']})"
+                if st.button(label, key=f"fb_seal_{cid}", width="stretch"):
+                    st.session_state.lineage_selected_seal = None if is_sel else cid
+                    st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    if st.button("⚔️ Seal & Check Royal Matches", type="primary", width="stretch"):
+        missing = [f"#{i} ({b['slot_title']})" for i, b in enumerate(blanks, start=1) if b["id"] not in saved_matches]
+        if missing:
+            st.warning(f"⚠️ Please match all 5 Family Tree crests before submitting! Still open: {', '.join(missing)}")
+        else:
+            _finalize_lineage_submission(chapter_key, saved_matches, blanks)
+            st.rerun()
+
+
 def render_lineage(chapter_key):
     q_data = questions[chapter_key][0]
     blanks = q_data["blanks"]
     total_blanks = len(blanks)
+    card_lookup = {b["id"]: b for b in blanks}
     is_submitted = st.session_state.get(f"{chapter_key}_submitted", False)
-    check_unattempted = st.session_state.get(f"{chapter_key}_check_unattempted", False)
 
     saved_key = f"{chapter_key}_saved_answers"
-    if saved_key not in st.session_state:
+    if saved_key not in st.session_state or not isinstance(st.session_state[saved_key], dict):
         st.session_state[saved_key] = {}
 
     if not is_submitted:
-        answered_count = len(st.session_state[saved_key])
-        st.progress(answered_count / total_blanks, text=f"Family Tree Progress: {answered_count} / {total_blanks} filled")
-
         st.markdown(f"**{q_data['q']}**")
 
         image_filename = "Shivaji_Family_Tree2.png"
@@ -1963,96 +3259,110 @@ def render_lineage(chapter_key):
             st.image(
                 img_bytes,
                 width="stretch",
-                caption="Fill in the blanks based on the tree above (tap fullscreen icon to zoom on mobile).",
+                caption="Study the Bhosale Royal Family Tree above, then match each labeled crest below (tap fullscreen icon to zoom on mobile).",
             )
         else:
             st.warning(f"⚠️ '{image_filename}' not found in the directory.")
 
         with st.expander("💡 Need Hints for the Royal Family Tree?", expanded=False):
             for idx, blank in enumerate(blanks, start=1):
-                st.markdown(f"**{idx}. {blank['label'].split('. ', 1)[-1]}:** {blank['hint']}")
+                st.markdown(f"**{idx}. {blank['slot_title']}:** {blank['hint']}")
 
-        st.write("---")
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
-        score = 0
-        unattempted = []
+        dnd_component = _get_lineage_dnd_component()
+        if dnd_component is not None:
+            card_order = _ensure_lineage_card_order()
+            payload = {
+                "attempt_id": st.session_state.get("lineage_attempt", 0),
+                "slots": [
+                    {
+                        "num": idx,
+                        "id": b["id"],
+                        "slot_title": b["slot_title"],
+                        "era_tag": b["era_tag"],
+                    }
+                    for idx, b in enumerate(blanks, start=1)
+                ],
+                "cards": [
+                    {
+                        "id": b["id"],
+                        "name": b["pair_name"],
+                        "meta": b["pair_meta"],
+                    }
+                    for b in blanks
+                ],
+                "card_order": card_order,
+                "initial_matches": dict(st.session_state[saved_key]),
+            }
 
-        for idx, blank in enumerate(blanks, start=1):
-            blank_id = blank["id"]
-            state_key = f"ch_{blank_id}"
-            saved_val = st.session_state[saved_key].get(blank_id)
+            result = dnd_component(
+                data=payload,
+                default={"matches": dict(st.session_state[saved_key])},
+                key=f"lineage_match_v2_{st.session_state.get('lineage_attempt', 0)}",
+                on_matches_change=lambda: None,
+                on_submitted_change=lambda: None,
+            )
 
-            if saved_val is None:
-                user_val = st.text_input(
-                    blank["label"],
-                    key=state_key,
-                    placeholder="Type your answer and press Enter",
-                    autocomplete="off",
-                )
-                if user_val.strip():
-                    st.session_state[saved_key][blank_id] = user_val.strip()
-                    st.session_state.scores[chapter_key] = sum(
-                        1
-                        for b in blanks
-                        if matches_any_answer(st.session_state[saved_key].get(b["id"], ""), b["ans"])
-                    )
-                    check_rank_up_toast()
-                    st.rerun()
-                else:
-                    unattempted.append(f"#{idx}")
-                    if check_unattempted:
-                        st.warning("⚠️ Not Attempted")
-            else:
-                st.text_input(
-                    blank["label"],
-                    value=saved_val,
-                    key=f"{state_key}_locked",
-                    disabled=True,
-                )
-                if matches_any_answer(saved_val, blank["ans"]):
-                    score += 1
-                    st.success(f"✅ Correct! ({saved_val})")
-                else:
-                    st.error(f"❌ Well Tried, but the correct answer is **{blank['ans'][0].title()}**.")
-                st.markdown(
-                    f"<div class='lore-box'><strong>📜 Royal Lineage Note:</strong> {blank['fact']}</div>",
-                    unsafe_allow_html=True,
-                )
+            live_matches = _extract_v2_field(result, "matches", None)
+            if isinstance(live_matches, dict):
+                valid_ids = set(card_lookup.keys())
+                cleaned_live = {
+                    k: v for k, v in live_matches.items() if k in valid_ids and v in valid_ids
+                }
+                st.session_state[saved_key] = cleaned_live
 
-        st.session_state.scores[chapter_key] = score
-
-        if st.button("Submit Answers", type="primary", width="stretch"):
-            if unattempted:
-                st.session_state[f"{chapter_key}_check_unattempted"] = True
-                st.warning(f"⚠️ Please attempt all blanks before submitting! Not attempted: {', '.join(unattempted)}")
+            submitted_payload = _extract_v2_field(result, "submitted", None)
+            if isinstance(submitted_payload, dict) and len(submitted_payload) == total_blanks:
+                _finalize_lineage_submission(chapter_key, submitted_payload, blanks)
                 st.rerun()
-            else:
-                st.session_state[f"{chapter_key}_check_unattempted"] = False
-                st.session_state[f"{chapter_key}_submitted"] = True
-                check_rank_up_toast()
-                st.rerun()
+        else:
+            _render_lineage_tap_fallback(chapter_key, blanks)
     else:
         score = st.session_state.scores[chapter_key]
-        st.success(f"🎉 You got {score} out of {total_blanks} correct!")
-        st.info("Verified Answers: Mother (Jijabai), Brother (Sambhaji), Wife (Putalabai/Sakvarbai), Elder Son (Sambhaji), Grandson (Shahu)")
+        if score == total_blanks:
+            st.success(f"🏆 Royal Mastery! You matched all {score} out of {total_blanks} Bhosale Family Tree pairs perfectly!")
+        elif score >= 4:
+            st.success(f"🎉 Awesome job! You matched {score} out of {total_blanks} royal pairs correctly!")
+        else:
+            st.warning(f"You matched {score} out of {total_blanks} royal pairs. Study the verified pairs below and try again!")
+
         if score >= 4:
             st.balloons()
 
-        with st.expander("📖 Review Your Lineage Answers & Historical Notes", expanded=False):
-            for idx, blank in enumerate(blanks, start=1):
-                saved_val = st.session_state[saved_key].get(blank["id"], "-")
-                ok = matches_any_answer(saved_val, blank["ans"])
-                st.markdown(
-                    f"**{blank['label']}** {'✅' if ok else '❌'} — *Your answer:* `{saved_val}` | *Accepted:* **{blank['ans'][0].title()}**  \n"
-                    f"📜 {blank['fact']}"
-                )
-                if idx < total_blanks:
-                    st.write("---")
+        st.markdown("### 📜 Verified Royal Family Tree Pairs")
+        for idx, blank in enumerate(blanks, start=1):
+            picked_id = st.session_state[saved_key].get(blank["id"])
+            picked_card = card_lookup.get(picked_id)
+            picked_name = picked_card["pair_name"] if picked_card else "Not Matched"
+            is_ok = picked_id == blank["id"]
+            status_cls = "ok" if is_ok else "wrong"
+            badge_label = "✅ Perfect Match!" if is_ok else "❌ Mismatch"
+
+            detail_html = (
+                f"Matched with <strong>{html.escape(picked_name)}</strong> ({html.escape(blank['pair_meta'])})"
+                if is_ok
+                else f"Your match: <strong>{html.escape(picked_name)}</strong> &nbsp;•&nbsp; Correct Royal Seal: <strong>{html.escape(blank['pair_name'])}</strong> ({html.escape(blank['pair_meta'])})"
+            )
+
+            st.markdown(
+                f"""
+                <div class="match-result-card {status_cls}">
+                    <div class="match-result-header">
+                        <div class="match-result-pair">{idx}. {html.escape(blank['slot_title'])} &nbsp;🔗&nbsp; {html.escape(blank['pair_name'])}</div>
+                        <span class="match-result-badge {status_cls}">{badge_label}</span>
+                    </div>
+                    <div class="match-result-detail">{detail_html}</div>
+                    <div class="lore-box" style="margin: 8px 0 0 0;"><strong>📜 Royal Lineage Note:</strong> {html.escape(blank['fact'])}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            st.button("🔄 Try Again", on_click=retry_chapter, args=(chapter_key,), width="stretch")
+            st.button("🔄 Play Match-the-Pair Again", on_click=retry_chapter, args=(chapter_key,), width="stretch")
         with col2:
             st.button("🗺️ Return to Level Map", type="primary", on_click=navigate_to, args=("Level_Menu",), width="stretch")
 
