@@ -117,7 +117,7 @@ questions = {
     ],
     "Lineage": [
         {
-            "q": "Analyze the royal family tree shown below. Drag and drop each Royal Name Seal onto its matching Family Tree crest (or tap a seal, then tap a crest on touchscreens).",
+            "q": "Analyze the royal family tree shown below. Pick and drop each Royal Name Seal into its matching Drop Zone, then click Submit Answers to see your matches turn Green or Red!",
             "type": "match_the_pair",
             "blanks": [
                 {
@@ -328,7 +328,7 @@ questions = {
 # --- CREATIVE ROYAL DRAG-AND-DROP MATCH-THE-PAIR COMPONENT (STREAMLIT COMPONENTS V2) ---
 LINEAGE_DND_HTML = """
 <div id="royal-match-root" class="royal-match-root">
-  <!-- Royal Bhosale Match-the-Pair Interactive Board -->
+  <!-- Royal Bhosale Pure Pick-and-Drop Match-the-Pair Board -->
 </div>
 """
 
@@ -340,10 +340,11 @@ LINEAGE_DND_CSS = """
 }
 
 .royal-match-root {
+    position: relative;
     font-family: 'Trebuchet MS', 'Segoe UI', Roboto, sans-serif;
     color: #2c1a0a;
     width: 100%;
-    padding: 4px 2px 8px 2px;
+    padding: 4px 2px 10px 2px;
 }
 
 .arena-shell {
@@ -404,6 +405,18 @@ LINEAGE_DND_CSS = """
     box-shadow: 0 2px 6px rgba(139, 0, 0, 0.08);
 }
 
+.match-counter.score-great {
+    background: #e8f8ee;
+    border-color: #1e8e3e;
+    color: #137333;
+}
+
+.match-counter.score-try {
+    background: #fff3e0;
+    border-color: #e65100;
+    color: #bf360c;
+}
+
 .ctrl-btn {
     background: linear-gradient(180deg, #fff9e6 0%, #ffe6a8 100%);
     border: 2px solid #c99626;
@@ -443,46 +456,33 @@ LINEAGE_DND_CSS = """
     transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.selection-banner {
-    background: linear-gradient(90deg, #fff1d6 0%, #ffe0a8 50%, #fff1d6 100%);
-    border: 2px solid #ff8800;
-    color: #7a2e00;
-    border-radius: 12px;
-    padding: 8px 14px;
-    margin-bottom: 14px;
-    font-size: 14px;
+.drag-hint-toast {
+    background: #fff5e0;
+    border: 1.5px solid #ff9800;
+    color: #7a3b00;
+    border-radius: 10px;
+    padding: 7px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
     font-weight: 800;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    animation: fadeSlideIn 0.2s ease;
-}
-
-.selection-banner.hidden {
+    text-align: center;
     display: none;
 }
 
-.selection-cancel {
-    background: #ffffff;
-    border: 1.5px solid #cc5200;
-    color: #cc5200;
-    border-radius: 8px;
-    padding: 3px 9px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
+.drag-hint-toast.visible {
+    display: block;
+    animation: fadeSlideIn 0.2s ease;
 }
 
 .arena-grid {
     display: grid;
-    grid-template-columns: 1.32fr 0.98fr;
+    grid-template-columns: 1.38fr 0.92fr;
     gap: 18px;
     align-items: start;
 }
 
 .column-panel {
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.78);
     border: 2px solid #e6c677;
     border-radius: 15px;
     padding: 14px;
@@ -526,23 +526,17 @@ LINEAGE_DND_CSS = """
     border-radius: 13px;
     padding: 10px 12px;
     display: grid;
-    grid-template-columns: minmax(145px, 0.92fr) auto minmax(165px, 1.15fr);
+    grid-template-columns: minmax(145px, 0.9fr) auto minmax(180px, 1.2fr);
     align-items: center;
     gap: 10px;
     transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
-    cursor: pointer;
 }
 
 .slot-row.drag-over {
     border-color: #ff6600;
-    background: linear-gradient(90deg, #fff5e0 0%, #ffe6b8 100%);
-    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.25), 0 6px 14px rgba(204, 82, 0, 0.16);
+    background: linear-gradient(90deg, #fff4db 0%, #ffe2ad 100%);
+    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.28), 0 6px 14px rgba(204, 82, 0, 0.18);
     transform: scale(1.015);
-}
-
-.slot-row.tap-target {
-    border-color: #ff8800;
-    box-shadow: 0 0 0 2px rgba(255, 136, 0, 0.22);
 }
 
 .slot-row.is-filled {
@@ -554,6 +548,19 @@ LINEAGE_DND_CSS = """
     border-color: #cc0000 !important;
     background: #fff0f0 !important;
     animation: royalShake 0.42s ease;
+}
+
+/* --- GRADED GREEN & RED DROP ZONE STATES --- */
+.slot-row.result-correct {
+    border: 2.5px solid #1e8e3e !important;
+    background: linear-gradient(90deg, #f2fcf5 0%, #dcf7e4 100%) !important;
+    box-shadow: 0 4px 12px rgba(30, 142, 62, 0.16);
+}
+
+.slot-row.result-wrong {
+    border: 2.5px solid #d93025 !important;
+    background: linear-gradient(90deg, #fff5f5 0%, #fde2e1 100%) !important;
+    box-shadow: 0 4px 12px rgba(217, 48, 37, 0.16);
 }
 
 .slot-meta {
@@ -577,6 +584,16 @@ LINEAGE_DND_CSS = """
     justify-content: center;
     box-shadow: 0 2px 5px rgba(122, 73, 0, 0.35);
     border: 2px solid #ffe49e;
+}
+
+.slot-row.result-correct .slot-num {
+    background: linear-gradient(180deg, #34a853 0%, #137333 100%);
+    border-color: #b7ebc6;
+}
+
+.slot-row.result-wrong .slot-num {
+    background: linear-gradient(180deg, #ea4335 0%, #b31412 100%);
+    border-color: #f8c6c2;
 }
 
 .slot-text {
@@ -613,21 +630,31 @@ LINEAGE_DND_CSS = """
     transform: scale(1.15);
 }
 
+.slot-row.result-correct .connector {
+    color: #1e8e3e;
+}
+
+.slot-row.result-wrong .connector {
+    color: #d93025;
+}
+
 .drop-socket {
-    min-height: 52px;
+    min-height: 56px;
     border: 2px dashed #d6ae54;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.82);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     justify-content: center;
     padding: 6px 8px;
-    transition: all 0.18s ease;
+    transition: all 0.2s ease;
 }
 
 .slot-row.drag-over .drop-socket {
-    border-color: #ff6600;
+    border: 2.5px dashed #ff6600;
     background: #fff9eb;
+    box-shadow: inset 0 0 12px rgba(255, 136, 0, 0.18);
 }
 
 .slot-row.is-filled .drop-socket {
@@ -636,12 +663,31 @@ LINEAGE_DND_CSS = """
     padding: 0;
 }
 
+/* Drop Zone itself turns GREEN when correct */
+.slot-row.result-correct .drop-socket {
+    border: 2.5px solid #1e8e3e;
+    background: linear-gradient(135deg, #1e8e3e 0%, #2eb85c 100%);
+    padding: 8px 11px;
+    box-shadow: 0 4px 12px rgba(30, 142, 62, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    animation: gradePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Drop Zone itself turns RED when incorrect */
+.slot-row.result-wrong .drop-socket {
+    border: 2.5px solid #b31412;
+    background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
+    padding: 8px 11px;
+    box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    animation: gradePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .socket-placeholder {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     color: #9e7a3c;
     text-align: center;
     line-height: 1.3;
+    pointer-events: none;
 }
 
 .placed-seal {
@@ -656,6 +702,7 @@ LINEAGE_DND_CSS = """
     justify-content: space-between;
     gap: 8px;
     cursor: grab;
+    touch-action: none;
     box-shadow: 0 4px 10px rgba(139, 30, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     animation: snapIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -664,8 +711,9 @@ LINEAGE_DND_CSS = """
     cursor: grabbing;
 }
 
-.placed-seal.is-selected {
-    box-shadow: 0 0 0 3px #ff9900, 0 6px 14px rgba(139, 30, 0, 0.35);
+.placed-seal.is-dragging-source {
+    opacity: 0.3;
+    transform: scale(0.96);
 }
 
 .placed-seal-info {
@@ -717,8 +765,53 @@ LINEAGE_DND_CSS = """
     transform: scale(1.1);
 }
 
+/* Graded content directly inside Green / Red Drop Zone */
+.graded-drop-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #ffffff;
+}
+
+.graded-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.graded-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.graded-pill {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+    letter-spacing: 0.2px;
+}
+
+.graded-correct-hint {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff5f5;
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 7px;
+    padding: 4px 8px;
+    line-height: 1.3;
+}
+
 .tray-zone {
-    min-height: 260px;
+    min-height: 270px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -728,7 +821,7 @@ LINEAGE_DND_CSS = """
 }
 
 .tray-zone.drag-over {
-    background: rgba(255, 179, 71, 0.18);
+    background: rgba(255, 179, 71, 0.2);
     box-shadow: inset 0 0 0 2px #ff8800;
 }
 
@@ -742,6 +835,7 @@ LINEAGE_DND_CSS = """
     justify-content: space-between;
     gap: 10px;
     cursor: grab;
+    touch-action: none;
     box-shadow: 0 4px 0 #9b6408, 0 5px 12px rgba(122, 73, 0, 0.16);
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
@@ -756,16 +850,9 @@ LINEAGE_DND_CSS = """
     cursor: grabbing;
 }
 
-.seal-card.dragging {
-    opacity: 0.45;
-    transform: scale(0.97);
-}
-
-.seal-card.is-selected {
-    border-color: #ff5500;
-    background: linear-gradient(135deg, #fff3d6 0%, #ffd580 100%);
-    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.35), 0 5px 0 #b34700;
-    transform: translateY(-2px);
+.seal-card.is-dragging-source {
+    opacity: 0.3;
+    transform: scale(0.96);
 }
 
 .seal-left {
@@ -819,13 +906,45 @@ LINEAGE_DND_CSS = """
     flex-shrink: 0;
 }
 
+/* Floating dragged ghost card (works smoothly on Mouse + Touch + Shadow DOM) */
+.drag-ghost {
+    position: absolute;
+    pointer-events: none;
+    z-index: 9999;
+    background: linear-gradient(135deg, #9a2400 0%, #d45200 55%, #e68a00 100%);
+    border: 2.5px solid #ffe082;
+    border-radius: 13px;
+    padding: 10px 13px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 16px 32px rgba(90, 25, 0, 0.42), 0 0 0 3px rgba(255, 212, 112, 0.45);
+    transform: rotate(-1.5deg) scale(1.04);
+    opacity: 0.96;
+}
+
+.drag-ghost-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.drag-ghost-meta {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #ffebb3;
+}
+
 .tray-complete {
-    background: linear-gradient(180deg, #f0fff4 0%, #d8f8e1 100%);
-    border: 2.5px dashed #2eb85c;
+    background: linear-gradient(180deg, #fffdf0 0%, #ffefc2 100%);
+    border: 2.5px dashed #d4af37;
     border-radius: 14px;
     padding: 26px 16px;
     text-align: center;
-    color: #0b6623;
+    color: #7a4900;
     animation: fadeSlideIn 0.25s ease;
 }
 
@@ -844,7 +963,81 @@ LINEAGE_DND_CSS = """
 .tray-complete-sub {
     font-size: 13px;
     font-weight: 700;
-    color: #1f6b34;
+    color: #6b4c22;
+}
+
+/* Verdict panel shown on the right after Submit Answers */
+.verdict-panel {
+    border-radius: 14px;
+    padding: 22px 16px;
+    text-align: center;
+    border: 2.5px solid #d4af37;
+    background: linear-gradient(180deg, #fffdf6 0%, #fff3d1 100%);
+    animation: fadeSlideIn 0.25s ease;
+}
+
+.verdict-panel.perfect {
+    border-color: #1e8e3e;
+    background: linear-gradient(180deg, #f0fff4 0%, #d8f8e1 100%);
+}
+
+.verdict-icon {
+    font-size: 40px;
+    margin-bottom: 6px;
+}
+
+.verdict-score {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #7a2e00;
+    margin: 4px 0;
+}
+
+.verdict-panel.perfect .verdict-score {
+    color: #137333;
+}
+
+.verdict-msg {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #4a3216;
+    margin-bottom: 14px;
+    line-height: 1.45;
+}
+
+.verdict-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid rgba(122, 73, 0, 0.16);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+.legend-dot.green {
+    background: #1e8e3e;
+}
+
+.legend-dot.red {
+    background: #d93025;
 }
 
 .alert-banner {
@@ -903,9 +1096,15 @@ LINEAGE_DND_CSS = """
 }
 
 @keyframes snapIn {
-    0% { transform: scale(0.88); opacity: 0.5; }
+    0% { transform: scale(0.88); opacity: 0.55; }
     70% { transform: scale(1.03); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes gradePop {
+    0% { transform: scale(0.95); }
+    60% { transform: scale(1.025); }
+    100% { transform: scale(1); }
 }
 
 @keyframes fadeSlideIn {
@@ -949,6 +1148,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
     cards.forEach((c) => { cardMap[c.id] = c; });
 
     const attemptId = data.attempt_id || 0;
+    const incomingSubmitted = Boolean(data.submitted);
     const incomingMatches = (data.initial_matches && typeof data.initial_matches === "object")
         ? { ...data.initial_matches }
         : {};
@@ -967,18 +1167,26 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
     if (
         root._initialized &&
         root._attemptId === attemptId &&
-        (root._isDragging || sameMatches(root._matches, incomingMatches))
+        (
+            root._activeDrag ||
+            (root._submitted === incomingSubmitted && sameMatches(root._matches, incomingMatches))
+        )
     ) {
         return;
     }
 
+    // Clean up any stale pointer drag before re-initializing
+    if (typeof root._cleanupDrag === "function") {
+        root._cleanupDrag();
+    }
+
     root._attemptId = attemptId;
+    root._submitted = incomingSubmitted;
     root._matches = { ...incomingMatches };
-    root._selected = null; // { cardId, fromSlotId }
-    root._dragPayload = null;
-    root._isDragging = false;
+    root._activeDrag = null;
     root._missingSlotIds = [];
     root._alertMessage = "";
+    root._hintToast = "";
 
     const defaultOrder = Array.isArray(data.card_order) && data.card_order.length === cards.length
         ? [...data.card_order]
@@ -1014,12 +1222,11 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
     }
 
     function placeCardInSlot(cardId, targetSlotId, fromSlotId) {
-        if (!cardMap[cardId]) return;
+        if (root._submitted || !cardMap[cardId]) return;
         const sourceSlot = fromSlotId || findSlotByCard(cardId);
         const existingInTarget = root._matches[targetSlotId];
 
         if (sourceSlot === targetSlotId) {
-            root._selected = null;
             render();
             return;
         }
@@ -1028,31 +1235,33 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             delete root._matches[sourceSlot];
         }
 
-        // Swap smoothly if dragging/moving between two occupied slots
+        // Smooth swap when dragging between two occupied Drop Zones
         if (existingInTarget && sourceSlot) {
             root._matches[sourceSlot] = existingInTarget;
         }
 
         root._matches[targetSlotId] = cardId;
-        root._selected = null;
         root._missingSlotIds = [];
         root._alertMessage = "";
+        root._hintToast = "";
         render();
         syncMatchesToPython();
     }
 
     function removeCardFromSlot(slotId) {
+        if (root._submitted) return;
         if (root._matches[slotId]) {
             delete root._matches[slotId];
-            root._selected = null;
             root._missingSlotIds = [];
             root._alertMessage = "";
+            root._hintToast = "";
             render();
             syncMatchesToPython();
         }
     }
 
     function shuffleUnplaced() {
+        if (root._submitted) return;
         const arr = [...root._cardOrder];
         for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -1061,34 +1270,188 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             arr[j] = tmp;
         }
         root._cardOrder = arr;
-        root._selected = null;
+        root._hintToast = "";
         render();
     }
 
     function clearAllMatches() {
+        if (root._submitted) return;
         if (Object.keys(root._matches).length === 0) return;
         root._matches = {};
-        root._selected = null;
         root._missingSlotIds = [];
         root._alertMessage = "";
+        root._hintToast = "";
         render();
         syncMatchesToPython();
     }
 
     function handleSubmit() {
+        if (root._submitted) return;
         const missing = slots.filter((s) => !root._matches[s.id]);
         if (missing.length > 0) {
             root._missingSlotIds = missing.map((s) => s.id);
             const labels = missing.map((s) => `#${s.num} (${s.slot_title})`).join(", ");
-            root._alertMessage = `⚠️ Please match all ${slots.length} Royal Family Tree crests before sealing! Still open: ${labels}`;
+            root._alertMessage = `⚠️ Please pick and drop a Royal Seal into all ${slots.length} Drop Zones before submitting! Still empty: ${labels}`;
             render();
             return;
         }
         root._missingSlotIds = [];
         root._alertMessage = "";
+        root._hintToast = "";
+        root._submitted = true;
         const finalMatches = { ...root._matches };
+        render();
         setStateValue("matches", finalMatches);
         setTriggerValue("submitted", finalMatches);
+    }
+
+    function findDropSlotAtPoint(clientX, clientY) {
+        const slotEls = root.querySelectorAll(".slot-row");
+        for (const el of slotEls) {
+            const rect = el.getBoundingClientRect();
+            if (
+                clientX >= rect.left &&
+                clientX <= rect.right &&
+                clientY >= rect.top &&
+                clientY <= rect.bottom
+            ) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    function isPointOverTray(clientX, clientY) {
+        const trayEl = root.querySelector("#royal-tray");
+        if (!trayEl) return false;
+        const rect = trayEl.getBoundingClientRect();
+        return (
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom
+        );
+    }
+
+    function startPointerDrag(e, cardId, fromSlotId, sourceEl) {
+        if (root._submitted) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest("[data-remove-slot]")) return;
+
+        const card = cardMap[cardId];
+        if (!card) return;
+
+        e.preventDefault();
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const sourceRect = sourceEl.getBoundingClientRect();
+        const offsetX = startX - sourceRect.left;
+        const offsetY = startY - sourceRect.top;
+
+        let movedEnough = false;
+        let ghostEl = null;
+        let hoveredSlotEl = null;
+
+        function createGhost(clientX, clientY) {
+            const rootRect = root.getBoundingClientRect();
+            ghostEl = document.createElement("div");
+            ghostEl.className = "drag-ghost";
+            ghostEl.style.width = `${Math.max(190, sourceRect.width)}px`;
+            ghostEl.innerHTML = `
+                <div class="wax-emblem" style="width:30px;height:30px;font-size:14px;">🔱</div>
+                <div style="display:flex;flex-direction:column;min-width:0;">
+                    <span class="drag-ghost-name">${escapeHtml(card.name)}</span>
+                    <span class="drag-ghost-meta">${escapeHtml(card.meta)}</span>
+                </div>
+            `;
+            ghostEl.style.left = `${clientX - rootRect.left - offsetX}px`;
+            ghostEl.style.top = `${clientY - rootRect.top - offsetY}px`;
+            root.appendChild(ghostEl);
+            sourceEl.classList.add("is-dragging-source");
+        }
+
+        function updateHoverHighlights(clientX, clientY) {
+            const slotEl = findDropSlotAtPoint(clientX, clientY);
+            if (hoveredSlotEl && hoveredSlotEl !== slotEl) {
+                hoveredSlotEl.classList.remove("drag-over");
+            }
+            hoveredSlotEl = slotEl;
+            if (hoveredSlotEl) {
+                hoveredSlotEl.classList.add("drag-over");
+            }
+
+            const trayEl = root.querySelector("#royal-tray");
+            if (trayEl) {
+                if (fromSlotId && !slotEl && isPointOverTray(clientX, clientY)) {
+                    trayEl.classList.add("drag-over");
+                } else {
+                    trayEl.classList.remove("drag-over");
+                }
+            }
+        }
+
+        function cleanup() {
+            window.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener("pointerup", onPointerUp);
+            window.removeEventListener("pointercancel", onPointerCancel);
+            if (ghostEl && ghostEl.parentNode) {
+                ghostEl.parentNode.removeChild(ghostEl);
+            }
+            sourceEl.classList.remove("is-dragging-source");
+            root.querySelectorAll(".drag-over").forEach((n) => n.classList.remove("drag-over"));
+            root._activeDrag = null;
+            root._cleanupDrag = null;
+        }
+
+        function onPointerMove(moveEvent) {
+            const dx = moveEvent.clientX - startX;
+            const dy = moveEvent.clientY - startY;
+            if (!movedEnough && Math.hypot(dx, dy) >= 5) {
+                movedEnough = true;
+                createGhost(moveEvent.clientX, moveEvent.clientY);
+            }
+            if (movedEnough && ghostEl) {
+                moveEvent.preventDefault();
+                const rootRect = root.getBoundingClientRect();
+                ghostEl.style.left = `${moveEvent.clientX - rootRect.left - offsetX}px`;
+                ghostEl.style.top = `${moveEvent.clientY - rootRect.top - offsetY}px`;
+                updateHoverHighlights(moveEvent.clientX, moveEvent.clientY);
+            }
+        }
+
+        function onPointerUp(upEvent) {
+            const wasDragging = movedEnough;
+            const dropSlotEl = wasDragging ? findDropSlotAtPoint(upEvent.clientX, upEvent.clientY) : null;
+            const dropSlotId = dropSlotEl ? dropSlotEl.getAttribute("data-slot-id") : null;
+            cleanup();
+
+            if (!wasDragging) {
+                // Pure Pick-and-Drop only: a quick click without dragging does not place the seal
+                if (!fromSlotId) {
+                    root._hintToast = "✋ Pick up (hold) a Royal Name Seal and drag-drop it directly into a Drop Zone box!";
+                    render();
+                }
+                return;
+            }
+
+            if (dropSlotId) {
+                placeCardInSlot(cardId, dropSlotId, fromSlotId);
+            } else if (fromSlotId) {
+                // Dragged out of a Drop Zone and released outside -> return seal to tray
+                removeCardFromSlot(fromSlotId);
+            }
+        }
+
+        function onPointerCancel() {
+            cleanup();
+        }
+
+        root._activeDrag = { cardId, fromSlotId };
+        root._cleanupDrag = cleanup;
+        window.addEventListener("pointermove", onPointerMove, { passive: false });
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerCancel);
     }
 
     function render() {
@@ -1097,8 +1460,12 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
         const totalCount = slots.length;
         const pct = totalCount ? Math.round((matchedCount / totalCount) * 100) : 0;
         const allMatched = matchedCount === totalCount && totalCount > 0;
+        const isSubmitted = root._submitted;
 
-        const selectedCard = root._selected ? cardMap[root._selected.cardId] : null;
+        const correctCount = isSubmitted
+            ? slots.reduce((acc, s) => acc + (root._matches[s.id] === s.id ? 1 : 0), 0)
+            : 0;
+
         const unplacedIds = root._cardOrder.filter((cid) => !placedIds.has(cid) && cardMap[cid]);
 
         let slotsHtml = "";
@@ -1106,24 +1473,39 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             const placedCardId = root._matches[slot.id];
             const placedCard = placedCardId ? cardMap[placedCardId] : null;
             const isMissing = root._missingSlotIds.includes(slot.id);
-            const isTapTarget = Boolean(root._selected && (!root._selected.fromSlotId || root._selected.fromSlotId !== slot.id));
-            const isSelectedPlaced = Boolean(root._selected && root._selected.fromSlotId === slot.id);
+            const isCorrect = isSubmitted && placedCardId === slot.id;
+            const isWrong = isSubmitted && placedCardId !== slot.id;
 
             const rowClasses = [
                 "slot-row",
-                placedCard ? "is-filled" : "",
-                isMissing ? "missing-shake" : "",
-                isTapTarget ? "tap-target" : "",
+                !isSubmitted && placedCard ? "is-filled" : "",
+                !isSubmitted && isMissing ? "missing-shake" : "",
+                isCorrect ? "result-correct" : "",
+                isWrong ? "result-wrong" : "",
             ].filter(Boolean).join(" ");
 
             let socketInner = "";
-            if (placedCard) {
+            if (isSubmitted) {
+                const displayName = placedCard ? placedCard.name : "Not Placed";
+                const statusBadge = isCorrect ? "✅ Correct" : "❌ Incorrect";
+                const correctionLine = isWrong
+                    ? `<div class="graded-correct-hint">✔ Correct Answer: <strong>${escapeHtml(slot.correct_name)}</strong></div>`
+                    : "";
                 socketInner = `
-                    <div class="placed-seal ${isSelectedPlaced ? "is-selected" : ""}"
-                         draggable="true"
+                    <div class="graded-drop-content">
+                        <div class="graded-top-row">
+                            <span class="graded-name">${escapeHtml(displayName)}</span>
+                            <span class="graded-pill">${statusBadge}</span>
+                        </div>
+                        ${correctionLine}
+                    </div>
+                `;
+            } else if (placedCard) {
+                socketInner = `
+                    <div class="placed-seal"
                          data-card-id="${escapeHtml(placedCard.id)}"
                          data-from-slot="${escapeHtml(slot.id)}"
-                         title="Drag to swap with another crest or drag back to tray">
+                         title="Pick & drag to swap with another Drop Zone or drag out to return">
                         <div class="placed-seal-info">
                             <span style="font-size:15px;">🔱</span>
                             <div class="placed-seal-text">
@@ -1138,11 +1520,12 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                     </div>
                 `;
             } else {
-                const promptText = root._selected
-                    ? "Tap here to place selected seal"
-                    : "Drop Royal Seal here";
-                socketInner = `<div class="socket-placeholder">${promptText}</div>`;
+                socketInner = `<div class="socket-placeholder">⬇️ Drop Royal Name Here</div>`;
             }
+
+            const connectorIcon = isSubmitted
+                ? (isCorrect ? "✅" : "❌")
+                : (placedCard ? "🔗" : "➔");
 
             slotsHtml += `
                 <div class="${rowClasses}" data-slot-id="${escapeHtml(slot.id)}">
@@ -1153,30 +1536,56 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                             <div class="slot-era">${escapeHtml(slot.era_tag)}</div>
                         </div>
                     </div>
-                    <div class="connector">${placedCard ? "🔗" : "➔"}</div>
+                    <div class="connector">${connectorIcon}</div>
                     <div class="drop-socket">${socketInner}</div>
                 </div>
             `;
         });
 
+        let rightColHeading = isSubmitted ? "🏆 Royal Result" : "🪙 Royal Name Seals";
+        let rightColBadge = isSubmitted ? `${correctCount} / ${totalCount} Correct` : `${unplacedIds.length} Remaining`;
         let trayHtml = "";
-        if (unplacedIds.length === 0) {
+
+        if (isSubmitted) {
+            const isPerfect = correctCount === totalCount;
+            const verdictIcon = isPerfect ? "👑" : (correctCount >= 4 ? "🎉" : "📜");
+            const verdictMsg = isPerfect
+                ? "Glorious Mastery! Every single Drop Zone turned Green!"
+                : (correctCount >= 4
+                    ? "Awesome work, Warrior! Review any Red Drop Zone on the left to master the full lineage."
+                    : "Check the Green & Red Drop Zones on the left to learn the verified pairs, then try again!");
+            trayHtml = `
+                <div class="verdict-panel ${isPerfect ? "perfect" : ""}">
+                    <div class="verdict-icon">${verdictIcon}</div>
+                    <div class="verdict-score">${correctCount} / ${totalCount} Matched</div>
+                    <div class="verdict-msg">${verdictMsg}</div>
+                    <div class="verdict-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot green"></span>
+                            <span>Green Drop Zone = Correct Match</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot red"></span>
+                            <span>Red Drop Zone = Incorrect (shows right answer)</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (unplacedIds.length === 0) {
             trayHtml = `
                 <div class="tray-complete">
-                    <div class="tray-complete-icon">🏆</div>
-                    <div class="tray-complete-title">All ${totalCount} Royal Seals Placed!</div>
-                    <div class="tray-complete-sub">Review your pairs on the left, swap any seals if needed, then click the button below to seal your answers.</div>
+                    <div class="tray-complete-icon">🛡️</div>
+                    <div class="tray-complete-title">All ${totalCount} Drop Zones Filled!</div>
+                    <div class="tray-complete-sub">Drag any seal to swap positions if needed, then click <strong>Submit Answers</strong> below to reveal Green &amp; Red results!</div>
                 </div>
             `;
         } else {
             unplacedIds.forEach((cid) => {
                 const card = cardMap[cid];
-                const isSelected = Boolean(root._selected && root._selected.cardId === cid && !root._selected.fromSlotId);
                 trayHtml += `
-                    <div class="seal-card ${isSelected ? "is-selected" : ""}"
-                         draggable="true"
+                    <div class="seal-card"
                          data-card-id="${escapeHtml(card.id)}"
-                         title="Drag onto a Family Tree crest or tap to select">
+                         title="Pick up and drop directly into a Drop Zone on the left">
                         <div class="seal-left">
                             <div class="wax-emblem">🔱</div>
                             <div class="seal-info">
@@ -1190,34 +1599,65 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
             });
         }
 
+        const counterClass = isSubmitted
+            ? (correctCount >= 4 ? "match-counter score-great" : "match-counter score-try")
+            : "match-counter";
+        const counterText = isSubmitted
+            ? `Score: ${correctCount} / ${totalCount}`
+            : `Placed: ${matchedCount} / ${totalCount}`;
+
+        const controlsHtml = isSubmitted
+            ? `<span class="${counterClass}">${counterText}</span>`
+            : `
+                <span class="${counterClass}">${counterText}</span>
+                <button type="button" class="ctrl-btn" id="btn-shuffle">🔀 Shuffle Seals</button>
+                <button type="button" class="ctrl-btn" id="btn-clear">↩️ Clear All</button>
+            `;
+
+        const tipText = isSubmitted
+            ? "Green Drop Zones are correct matches; Red Drop Zones show the correct Royal Family member."
+            : "Pick up a Royal Name Seal and drop it directly into its matching Drop Zone — no Enter key needed!";
+
+        const submitSectionHtml = isSubmitted
+            ? ""
+            : `
+                <div class="alert-banner ${root._alertMessage ? "visible" : ""}">
+                    ${escapeHtml(root._alertMessage)}
+                </div>
+                <div class="submit-row">
+                    <button type="button"
+                            class="submit-royal-btn ${allMatched ? "ready-glow" : ""}"
+                            id="btn-submit-lineage">
+                        ${allMatched ? "✅ Submit Answers" : `✅ Submit Answers (${matchedCount}/${totalCount} Placed)`}
+                    </button>
+                </div>
+            `;
+
         root.innerHTML = `
             <div class="arena-shell">
                 <div class="arena-header">
                     <div class="arena-title-wrap">
                         <div class="arena-title">🏰 Royal Bhosale Match-the-Pair Board</div>
-                        <div class="arena-tip">Drag a Royal Seal onto a Family Tree crest — or tap a seal, then tap a crest!</div>
+                        <div class="arena-tip">${tipText}</div>
                     </div>
                     <div class="arena-controls">
-                        <span class="match-counter">Matched: ${matchedCount} / ${totalCount}</span>
-                        <button type="button" class="ctrl-btn" id="btn-shuffle">🔀 Shuffle Seals</button>
-                        <button type="button" class="ctrl-btn" id="btn-clear">↩️ Clear All</button>
+                        ${controlsHtml}
                     </div>
                 </div>
 
                 <div class="progress-track">
-                    <div class="progress-fill" style="width: ${pct}%;"></div>
+                    <div class="progress-fill" style="width: ${isSubmitted ? Math.round((correctCount / totalCount) * 100) : pct}%;"></div>
                 </div>
 
-                <div class="selection-banner ${selectedCard ? "" : "hidden"}">
-                    <span>✨ Selected Seal: <strong>${selectedCard ? escapeHtml(selectedCard.name) : ""}</strong> — Tap any Family Tree crest on the left to place or swap!</span>
-                    <button type="button" class="selection-cancel" id="btn-cancel-select">Cancel</button>
+                <div class="drag-hint-toast ${root._hintToast ? "visible" : ""}">
+                    ${escapeHtml(root._hintToast)}
                 </div>
 
                 <div class="arena-grid">
                     <div class="column-panel">
                         <div class="col-heading">
                             <span>🌳 Family Tree Crests</span>
-                            <span class="col-badge">Drop Zones</span>
+                            <span class="col-badge">${isSubmitted ? "Graded Drop Zones" : "Drop Zones"}</span>
                         </div>
                         <div class="slots-list">
                             ${slotsHtml}
@@ -1226,8 +1666,8 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
 
                     <div class="column-panel">
                         <div class="col-heading">
-                            <span>🪙 Royal Name Seals</span>
-                            <span class="col-badge">${unplacedIds.length} Remaining</span>
+                            <span>${rightColHeading}</span>
+                            <span class="col-badge">${rightColBadge}</span>
                         </div>
                         <div class="tray-zone" id="royal-tray">
                             ${trayHtml}
@@ -1235,17 +1675,7 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
                     </div>
                 </div>
 
-                <div class="alert-banner ${root._alertMessage ? "visible" : ""}">
-                    ${escapeHtml(root._alertMessage)}
-                </div>
-
-                <div class="submit-row">
-                    <button type="button"
-                            class="submit-royal-btn ${allMatched ? "ready-glow" : ""}"
-                            id="btn-submit-lineage">
-                        ${allMatched ? "⚔️ Seal & Check All 5 Royal Matches!" : `⚔️ Seal Royal Matches (${matchedCount}/${totalCount} Placed)`}
-                    </button>
-                </div>
+                ${submitSectionHtml}
             </div>
         `;
 
@@ -1253,154 +1683,51 @@ export default function ({ parentElement, data, setStateValue, setTriggerValue }
     }
 
     function bindEvents() {
+        if (root._submitted) return;
+
         const shuffleBtn = root.querySelector("#btn-shuffle");
         if (shuffleBtn) shuffleBtn.onclick = shuffleUnplaced;
 
         const clearBtn = root.querySelector("#btn-clear");
         if (clearBtn) clearBtn.onclick = clearAllMatches;
 
-        const cancelBtn = root.querySelector("#btn-cancel-select");
-        if (cancelBtn) {
-            cancelBtn.onclick = () => {
-                root._selected = null;
-                render();
-            };
-        }
-
         const submitBtn = root.querySelector("#btn-submit-lineage");
         if (submitBtn) submitBtn.onclick = handleSubmit;
 
-        // Remove buttons inside placed seals
+        // Quick-return button inside placed seals
         root.querySelectorAll("[data-remove-slot]").forEach((btn) => {
+            btn.addEventListener("pointerdown", (e) => e.stopPropagation());
             btn.onclick = (e) => {
                 e.stopPropagation();
                 removeCardFromSlot(btn.getAttribute("data-remove-slot"));
             };
         });
 
-        // Draggable cards in tray
+        // Pure Pointer Pick-and-Drop on tray seals
         root.querySelectorAll(".seal-card").forEach((el) => {
             const cardId = el.getAttribute("data-card-id");
-            el.addEventListener("dragstart", (e) => {
-                root._isDragging = true;
-                root._dragPayload = { cardId, fromSlotId: null };
-                el.classList.add("dragging");
-                if (e.dataTransfer) {
-                    e.dataTransfer.effectAllowed = "move";
-                    e.dataTransfer.setData("text/plain", JSON.stringify(root._dragPayload));
-                }
-            });
-            el.addEventListener("dragend", () => {
-                root._isDragging = false;
-                root._dragPayload = null;
-                el.classList.remove("dragging");
-                root.querySelectorAll(".drag-over").forEach((node) => node.classList.remove("drag-over"));
-            });
-            el.addEventListener("click", (e) => {
-                e.stopPropagation();
-                if (root._selected && root._selected.cardId === cardId && !root._selected.fromSlotId) {
-                    root._selected = null;
-                } else {
-                    root._selected = { cardId, fromSlotId: null };
-                }
-                render();
+            el.addEventListener("pointerdown", (e) => {
+                startPointerDrag(e, cardId, null, el);
             });
         });
 
-        // Draggable placed seals (drag to swap or return to tray)
+        // Pure Pointer Pick-and-Drop on already placed seals (swap or drag back out)
         root.querySelectorAll(".placed-seal").forEach((el) => {
             const cardId = el.getAttribute("data-card-id");
             const fromSlotId = el.getAttribute("data-from-slot");
-            el.addEventListener("dragstart", (e) => {
-                root._isDragging = true;
-                root._dragPayload = { cardId, fromSlotId };
-                if (e.dataTransfer) {
-                    e.dataTransfer.effectAllowed = "move";
-                    e.dataTransfer.setData("text/plain", JSON.stringify(root._dragPayload));
-                }
-            });
-            el.addEventListener("dragend", () => {
-                root._isDragging = false;
-                root._dragPayload = null;
-                root.querySelectorAll(".drag-over").forEach((node) => node.classList.remove("drag-over"));
+            el.addEventListener("pointerdown", (e) => {
+                startPointerDrag(e, cardId, fromSlotId, el);
             });
         });
-
-        // Drop zones (Left Family Tree crests)
-        root.querySelectorAll(".slot-row").forEach((slotEl) => {
-            const slotId = slotEl.getAttribute("data-slot-id");
-
-            slotEl.addEventListener("dragover", (e) => {
-                e.preventDefault();
-                if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-                slotEl.classList.add("drag-over");
-            });
-
-            slotEl.addEventListener("dragleave", (e) => {
-                if (!slotEl.contains(e.relatedTarget)) {
-                    slotEl.classList.remove("drag-over");
-                }
-            });
-
-            slotEl.addEventListener("drop", (e) => {
-                e.preventDefault();
-                slotEl.classList.remove("drag-over");
-                root._isDragging = false;
-                let payload = root._dragPayload;
-                if (!payload && e.dataTransfer) {
-                    try {
-                        payload = JSON.parse(e.dataTransfer.getData("text/plain"));
-                    } catch (_) {}
-                }
-                root._dragPayload = null;
-                if (payload && payload.cardId) {
-                    placeCardInSlot(payload.cardId, slotId, payload.fromSlotId);
-                }
-            });
-
-            slotEl.addEventListener("click", () => {
-                if (root._selected) {
-                    placeCardInSlot(root._selected.cardId, slotId, root._selected.fromSlotId);
-                } else if (root._matches[slotId]) {
-                    root._selected = { cardId: root._matches[slotId], fromSlotId: slotId };
-                    render();
-                }
-            });
-        });
-
-        // Tray drop zone (drag a placed seal back to tray)
-        const trayEl = root.querySelector("#royal-tray");
-        if (trayEl) {
-            trayEl.addEventListener("dragover", (e) => {
-                if (root._dragPayload && root._dragPayload.fromSlotId) {
-                    e.preventDefault();
-                    trayEl.classList.add("drag-over");
-                }
-            });
-            trayEl.addEventListener("dragleave", (e) => {
-                if (!trayEl.contains(e.relatedTarget)) {
-                    trayEl.classList.remove("drag-over");
-                }
-            });
-            trayEl.addEventListener("drop", (e) => {
-                e.preventDefault();
-                trayEl.classList.remove("drag-over");
-                root._isDragging = false;
-                const payload = root._dragPayload;
-                root._dragPayload = null;
-                if (payload && payload.fromSlotId) {
-                    removeCardFromSlot(payload.fromSlotId);
-                }
-            });
-            trayEl.addEventListener("click", () => {
-                if (root._selected && root._selected.fromSlotId) {
-                    removeCardFromSlot(root._selected.fromSlotId);
-                }
-            });
-        }
     }
 
     render();
+
+    return () => {
+        if (typeof root._cleanupDrag === "function") {
+            root._cleanupDrag();
+        }
+    };
 }
 """
 
@@ -1417,7 +1744,7 @@ def _has_components_v2():
 def _get_lineage_dnd_component():
     if _has_components_v2():
         return st.components.v2.component(
-            "swarajya_royal_lineage_match_v2",
+            "swarajya_royal_lineage_match_v3",
             html=LINEAGE_DND_HTML,
             css=LINEAGE_DND_CSS,
             js=LINEAGE_DND_JS,
@@ -3154,7 +3481,7 @@ def render_weapon_guess(chapter_key):
             st.rerun()
 
 
-# --- LINEAGE LEVEL RENDERER (CREATIVE DRAG-AND-DROP MATCH THE PAIR + TOUCH FALLBACK) ---
+# --- LINEAGE LEVEL RENDERER (PURE PICK-AND-DROP MATCH THE PAIR + IN-PLACE GREEN/RED DROP ZONES) ---
 def _finalize_lineage_submission(chapter_key, submitted_matches, blanks):
     valid_ids = {b["id"] for b in blanks}
     cleaned = {
@@ -3170,30 +3497,44 @@ def _finalize_lineage_submission(chapter_key, submitted_matches, blanks):
     check_rank_up_toast()
 
 
-def _render_lineage_tap_fallback(chapter_key, blanks):
-    """Graceful interactive Tap-to-Match fallback for older Streamlit versions without components.v2."""
+def _render_lineage_tap_fallback(chapter_key, blanks, is_submitted):
+    """Graceful fallback for older Streamlit versions without components.v2, with Green/Red Drop Zone grading."""
     saved_key = f"{chapter_key}_saved_answers"
     saved_matches = st.session_state[saved_key]
     card_order = _ensure_lineage_card_order()
     card_lookup = {b["id"]: b for b in blanks}
     selected_seal = st.session_state.get("lineage_selected_seal")
 
-    st.info(
-        "🪙 **Interactive Match-the-Pair Mode:** Tap a Royal Name Seal on the right, then tap its matching Family Tree Crest on the left! "
-        "*(Upgrade to Streamlit 1.50+ to enable full Drag-and-Drop.)*"
-    )
+    if is_submitted:
+        for idx, blank in enumerate(blanks, start=1):
+            picked_id = saved_matches.get(blank["id"])
+            picked_name = card_lookup[picked_id]["pair_name"] if picked_id in card_lookup else "Not Placed"
+            is_ok = picked_id == blank["id"]
+            bg = "#1e8e3e" if is_ok else "#c62828"
+            badge = "✅ Correct" if is_ok else f"❌ Incorrect • Correct: {blank['pair_name']}"
+            st.markdown(
+                f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;'
+                f'background:#fffdf6;border:2px solid {bg};border-radius:12px;padding:10px 14px;margin-bottom:8px;">'
+                f'<strong>{idx}. {html.escape(blank["slot_title"])}</strong>'
+                f'<div style="background:{bg};color:#fff;font-weight:900;border-radius:10px;padding:8px 14px;">'
+                f'{html.escape(picked_name)} &nbsp;|&nbsp; {html.escape(badge)}</div></div>',
+                unsafe_allow_html=True,
+            )
+        return
 
-    if selected_seal and selected_seal in card_lookup:
-        st.success(f"✨ Selected Seal: **{card_lookup[selected_seal]['pair_name']}** — now tap a Family Tree crest on the left!")
+    st.info(
+        "🪙 **Interactive Match-the-Pair Mode:** Upgrade to Streamlit 1.51+ for full Pick-and-Drop dragging. "
+        "Here, pick a Royal Name Seal on the right, then click its Drop Zone on the left."
+    )
 
     col_left, col_right = st.columns([1.25, 1])
 
     with col_left:
-        st.markdown("#### 🌳 Family Tree Crests")
+        st.markdown("#### 🌳 Family Tree Drop Zones")
         for idx, blank in enumerate(blanks, start=1):
             slot_id = blank["id"]
             placed_id = saved_matches.get(slot_id)
-            placed_text = f"🔱 {card_lookup[placed_id]['pair_name']}" if placed_id in card_lookup else "⬜ Tap to place seal"
+            placed_text = f"🔱 {card_lookup[placed_id]['pair_name']}" if placed_id in card_lookup else "⬇️ Drop Royal Name Here"
             btn_col, clr_col = st.columns([5, 1], vertical_alignment="center")
             with btn_col:
                 if st.button(
@@ -3202,7 +3543,6 @@ def _render_lineage_tap_fallback(chapter_key, blanks):
                     width="stretch",
                 ):
                     if selected_seal:
-                        # Remove from any previous slot first
                         for k, v in list(saved_matches.items()):
                             if v == selected_seal:
                                 del saved_matches[k]
@@ -3219,7 +3559,7 @@ def _render_lineage_tap_fallback(chapter_key, blanks):
         placed_set = set(saved_matches.values())
         remaining = [cid for cid in card_order if cid not in placed_set]
         if not remaining:
-            st.success("🏆 All 5 Royal Seals placed! Click below to submit.")
+            st.success("🛡️ All 5 Drop Zones filled! Click Submit Answers below.")
         else:
             for cid in remaining:
                 c = card_lookup[cid]
@@ -3230,10 +3570,10 @@ def _render_lineage_tap_fallback(chapter_key, blanks):
                     st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("⚔️ Seal & Check Royal Matches", type="primary", width="stretch"):
+    if st.button("✅ Submit Answers", type="primary", width="stretch"):
         missing = [f"#{i} ({b['slot_title']})" for i, b in enumerate(blanks, start=1) if b["id"] not in saved_matches]
         if missing:
-            st.warning(f"⚠️ Please match all 5 Family Tree crests before submitting! Still open: {', '.join(missing)}")
+            st.warning(f"⚠️ Please match all 5 Family Tree Drop Zones before submitting! Still empty: {', '.join(missing)}")
         else:
             _finalize_lineage_submission(chapter_key, saved_matches, blanks)
             st.rerun()
@@ -3250,60 +3590,63 @@ def render_lineage(chapter_key):
     if saved_key not in st.session_state or not isinstance(st.session_state[saved_key], dict):
         st.session_state[saved_key] = {}
 
+    st.markdown(f"**{q_data['q']}**")
+
+    image_filename = "Shivaji_Family_Tree2.png"
+    img_bytes = load_asset_bytes(image_filename)
+    if img_bytes is not None:
+        st.image(
+            img_bytes,
+            width="stretch",
+            caption="Study the Bhosale Royal Family Tree above, then pick & drop each Royal Name Seal into its matching Drop Zone below (tap fullscreen icon to zoom on mobile).",
+        )
+    else:
+        st.warning(f"⚠️ '{image_filename}' not found in the directory.")
+
     if not is_submitted:
-        st.markdown(f"**{q_data['q']}**")
-
-        image_filename = "Shivaji_Family_Tree2.png"
-        img_bytes = load_asset_bytes(image_filename)
-        if img_bytes is not None:
-            st.image(
-                img_bytes,
-                width="stretch",
-                caption="Study the Bhosale Royal Family Tree above, then match each labeled crest below (tap fullscreen icon to zoom on mobile).",
-            )
-        else:
-            st.warning(f"⚠️ '{image_filename}' not found in the directory.")
-
         with st.expander("💡 Need Hints for the Royal Family Tree?", expanded=False):
             for idx, blank in enumerate(blanks, start=1):
                 st.markdown(f"**{idx}. {blank['slot_title']}:** {blank['hint']}")
 
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
-        dnd_component = _get_lineage_dnd_component()
-        if dnd_component is not None:
-            card_order = _ensure_lineage_card_order()
-            payload = {
-                "attempt_id": st.session_state.get("lineage_attempt", 0),
-                "slots": [
-                    {
-                        "num": idx,
-                        "id": b["id"],
-                        "slot_title": b["slot_title"],
-                        "era_tag": b["era_tag"],
-                    }
-                    for idx, b in enumerate(blanks, start=1)
-                ],
-                "cards": [
-                    {
-                        "id": b["id"],
-                        "name": b["pair_name"],
-                        "meta": b["pair_meta"],
-                    }
-                    for b in blanks
-                ],
-                "card_order": card_order,
-                "initial_matches": dict(st.session_state[saved_key]),
-            }
+    dnd_component = _get_lineage_dnd_component()
+    if dnd_component is not None:
+        card_order = _ensure_lineage_card_order()
+        payload = {
+            "attempt_id": st.session_state.get("lineage_attempt", 0),
+            "submitted": is_submitted,
+            "slots": [
+                {
+                    "num": idx,
+                    "id": b["id"],
+                    "slot_title": b["slot_title"],
+                    "era_tag": b["era_tag"],
+                    "correct_name": b["pair_name"],
+                }
+                for idx, b in enumerate(blanks, start=1)
+            ],
+            "cards": [
+                {
+                    "id": b["id"],
+                    "name": b["pair_name"],
+                    "meta": b["pair_meta"],
+                }
+                for b in blanks
+            ],
+            "card_order": card_order,
+            "initial_matches": dict(st.session_state[saved_key]),
+        }
 
-            result = dnd_component(
-                data=payload,
-                default={"matches": dict(st.session_state[saved_key])},
-                key=f"lineage_match_v2_{st.session_state.get('lineage_attempt', 0)}",
-                on_matches_change=lambda: None,
-                on_submitted_change=lambda: None,
-            )
+        result = dnd_component(
+            data=payload,
+            default={"matches": dict(st.session_state[saved_key])},
+            key=f"lineage_match_v2_{st.session_state.get('lineage_attempt', 0)}",
+            on_matches_change=lambda: None,
+            on_submitted_change=lambda: None,
+        )
 
+        if not is_submitted:
             live_matches = _extract_v2_field(result, "matches", None)
             if isinstance(live_matches, dict):
                 valid_ids = set(card_lookup.keys())
@@ -3316,48 +3659,33 @@ def render_lineage(chapter_key):
             if isinstance(submitted_payload, dict) and len(submitted_payload) == total_blanks:
                 _finalize_lineage_submission(chapter_key, submitted_payload, blanks)
                 st.rerun()
-        else:
-            _render_lineage_tap_fallback(chapter_key, blanks)
     else:
+        _render_lineage_tap_fallback(chapter_key, blanks, is_submitted)
+
+    if is_submitted:
         score = st.session_state.scores[chapter_key]
         if score == total_blanks:
-            st.success(f"🏆 Royal Mastery! You matched all {score} out of {total_blanks} Bhosale Family Tree pairs perfectly!")
+            st.success(f"🏆 Royal Mastery! All {score} out of {total_blanks} Drop Zones turned Green!")
         elif score >= 4:
             st.success(f"🎉 Awesome job! You matched {score} out of {total_blanks} royal pairs correctly!")
         else:
-            st.warning(f"You matched {score} out of {total_blanks} royal pairs. Study the verified pairs below and try again!")
+            st.warning(f"You matched {score} out of {total_blanks} royal pairs. Check the Red Drop Zones above and try again!")
 
         if score >= 4:
             st.balloons()
 
-        st.markdown("### 📜 Verified Royal Family Tree Pairs")
-        for idx, blank in enumerate(blanks, start=1):
-            picked_id = st.session_state[saved_key].get(blank["id"])
-            picked_card = card_lookup.get(picked_id)
-            picked_name = picked_card["pair_name"] if picked_card else "Not Matched"
-            is_ok = picked_id == blank["id"]
-            status_cls = "ok" if is_ok else "wrong"
-            badge_label = "✅ Perfect Match!" if is_ok else "❌ Mismatch"
-
-            detail_html = (
-                f"Matched with <strong>{html.escape(picked_name)}</strong> ({html.escape(blank['pair_meta'])})"
-                if is_ok
-                else f"Your match: <strong>{html.escape(picked_name)}</strong> &nbsp;•&nbsp; Correct Royal Seal: <strong>{html.escape(blank['pair_name'])}</strong> ({html.escape(blank['pair_meta'])})"
-            )
-
-            st.markdown(
-                f"""
-                <div class="match-result-card {status_cls}">
-                    <div class="match-result-header">
-                        <div class="match-result-pair">{idx}. {html.escape(blank['slot_title'])} &nbsp;🔗&nbsp; {html.escape(blank['pair_name'])}</div>
-                        <span class="match-result-badge {status_cls}">{badge_label}</span>
-                    </div>
-                    <div class="match-result-detail">{detail_html}</div>
-                    <div class="lore-box" style="margin: 8px 0 0 0;"><strong>📜 Royal Lineage Note:</strong> {html.escape(blank['fact'])}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        with st.expander("📖 Read Royal Lineage Historical Notes", expanded=False):
+            for idx, blank in enumerate(blanks, start=1):
+                picked_id = st.session_state[saved_key].get(blank["id"])
+                picked_name = card_lookup[picked_id]["pair_name"] if picked_id in card_lookup else "Not Matched"
+                ok = picked_id == blank["id"]
+                st.markdown(
+                    f"**{idx}. {blank['slot_title']} → {blank['pair_name']}** {'✅' if ok else '❌'}  \n"
+                    f"*Your drop:* `{picked_name}`  \n"
+                    f"📜 {blank['fact']}"
+                )
+                if idx < total_blanks:
+                    st.write("---")
 
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
